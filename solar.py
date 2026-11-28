@@ -92,19 +92,25 @@ def best_day(daily):  # the day with the most production among the forecast days
         return None  # no meaningful "best" day
     return best  # e.g. {"date": "2026-11-22", "kwh": 10.8}
 
+def winter_day_kwh(panel_kw, winter_sun_hours):
+    """kWh this system makes on an average day of the worst month: the floor for a "sunny" day."""
+    return round(panel_kw * winter_sun_hours * PERFORMANCE_RATIO, 2)  # e.g. 3 kW x 2.46 h x 0.8 = 5.9 kWh
 
-def sky_labels(daily):
-    """Label each day "sunny", "cloudy" or "normal" compared with the whole period; {} if there's no sun."""
+
+def sky_labels(daily, floor_kwh=0.0):
+    """Label each day "sunny", "cloudy" or "normal"; floor_kwh stops a bad week from looking sunny; {} if no sun."""
     values = [day["kwh"] for day in daily]  # the kWh of every day in the period
     if not values or max(values) <= 0:  # no days, or no production at all
         return {}  # nothing to compare -> no labels
     best = max(values)  # the best day of the period
     average = sum(values) / len(values)  # the period's average day
+    sunny_line = max(SUNNY_RATIO * best, floor_kwh)  # 80% of the best day AND at least an ordinary winter day
+    cloudy_line = CLOUDY_RATIO * max(average, floor_kwh)  # half of a normal day (never below half the floor)
     labels = {}  # date -> label
     for day in daily:  # check each day
-        if day["kwh"] >= SUNNY_RATIO * best:  # close to the best day
+        if day["kwh"] >= sunny_line:  # good day for this system
             labels[day["date"]] = "sunny"
-        elif day["kwh"] < CLOUDY_RATIO * average:  # far below a normal day
+        elif day["kwh"] < cloudy_line:  # far below a normal day
             labels[day["date"]] = "cloudy"
         else:  # in between
             labels[day["date"]] = "normal"
