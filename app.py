@@ -40,7 +40,9 @@ def system_production(lat, lon, panel_kw, tilt, azimuth):
         return None  # the page shows an error message
     hourly = solar.hourly_kwh(forecast, panel_kw)  # kWh produced each hour by this system
     all_days = solar.daily_kwh(hourly)  # total kWh per day, past and future
-    labels = solar.sky_labels(all_days)  # sunny / cloudy / normal, compared with all these days
+    winter_sun = api_client.get_winter_sun_hours(lat, lon)  # worst month's sun hours (always a number: 2.5 fallback, cached 24 h)
+    floor = solar.winter_day_kwh(panel_kw, winter_sun)  # what this system makes on an ordinary winter day
+    labels = solar.sky_labels(all_days, floor)  # sunny / cloudy / normal, never "sunny" below the floor
     now = datetime.now(LEBANON).strftime("%Y-%m-%dT%H:%M")  # current Lebanese time, same format as the API's times
     today = now[:10]  # e.g. "2026-11-28"
     daily = [dict(day, sky=labels.get(day["date"]))  # copy each day and add its label
