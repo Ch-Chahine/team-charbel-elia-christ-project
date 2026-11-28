@@ -57,6 +57,7 @@
             <tr>
               <th scope="col">Day</th>  {# column header #}
               <th scope="col">Production (kWh)</th>
+              <th scope="col">Sky</th>  {# sunny / cloudy / normal from solar.sky_labels #}
             </tr>
           </thead>
           <tbody>
@@ -64,6 +65,7 @@
               <tr>
                 <th scope="row">{{ day.date }}</th>  {# the date labels its row #}
                 <td>{{ day.kwh }}</td>  {# e.g. 11.27 #}
+                <td>{% if day.sky == "sunny" %}☀ Sunny{% elif day.sky == "cloudy" %}☁ Cloudy{% elif day.sky %}Normal{% else %}—{% endif %}</td>  {# a dash if there was no data to compare #}
               </tr>
             {% endfor %}
           </tbody>

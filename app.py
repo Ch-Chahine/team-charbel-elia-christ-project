@@ -34,15 +34,21 @@ EXAMPLE_AZIMUTH = 0     # 0 = facing south in Open-Meteo (-90 east, 90 west)
 LEBANON = ZoneInfo("Asia/Beirut")  # Open-Meteo times are in Lebanese time, so "now" must be too
 
 def system_production(lat, lon, panel_kw, tilt, azimuth):
-    """Run one solar system through the solar functions: daily kWh, best day, best window."""
-    forecast = api_client.get_forecast(lat, lon, tilt, azimuth)  # hourly irradiance on THIS system's tilted panels
+    """Run one solar system through the solar functions: daily kWh with sky labels, best day, best window."""
+    forecast = api_client.get_forecast(lat, lon, tilt, azimuth, past_days=7)  # last 7 days + today + next 2 days
     if forecast is None:  # None = the API failed (our api_client contract)
         return None  # the page shows an error message
     hourly = solar.hourly_kwh(forecast, panel_kw)  # kWh produced each hour by this system
-    daily = solar.daily_kwh(hourly)  # total kWh per day
-    best = solar.best_day(daily)  # the day with the most production (or None)
+    all_days = solar.daily_kwh(hourly)  # total kWh per day, past and future
+    winter_sun = api_client.get_winter_sun_hours(lat, lon)  # worst month's sun hours (always a number: 2.5 fallback, cached 24 h)
+    floor = solar.winter_day_kwh(panel_kw, winter_sun)  # what this system makes on an ordinary winter day
+    labels = solar.sky_labels(all_days, floor)  # sunny / cloudy / normal, never "sunny" below the floor
     now = datetime.now(LEBANON).strftime("%Y-%m-%dT%H:%M")  # current Lebanese time, same format as the API's times
-    window = solar.next_best_window(hourly, now)  # best 4 hours that haven't finished yet (today or later)
+    today = now[:10]  # e.g. "2026-11-28"
+    daily = [dict(day, sky=labels.get(day["date"]))  # copy each day and add its label
+             for day in all_days if day["date"] >= today]  # only today and later go in the table
+    best = solar.best_day(daily)  # the best day among today and later (or None)
+    window = solar.next_best_window(hourly, now)  # best 4 hours that haven't finished yet
     return {"kw": panel_kw, "daily": daily, "best_day": best, "best_window": window}  # one dict for the template
 
 
