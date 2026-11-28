@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}My Project{% endblock %}</title>
+  <title>{% block title %}SolarSmart Lebanon{% endblock %}</title>
 
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
@@ -12,7 +12,7 @@
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="{{ url_for('home') }}">My Project</a>
+    <a class="brand" href="{{ url_for('home') }}">SolarSmart Lebanon</a>
 
     <nav>
       <a href="{{ url_for('home') }}">Home</a>
@@ -47,7 +47,9 @@
 
     {% block content %}{% endblock %}
   </main>
-
+   <footer class="container site-footer">  {# same centered width as <main> #}
+    <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).</p>  {# attribution required by Open-Meteo's free API licence #}
+  </footer>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
