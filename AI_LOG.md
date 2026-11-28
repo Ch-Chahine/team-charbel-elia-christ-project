@@ -196,3 +196,7 @@
 - **My decision:** compare with the last 7 days + the next 3 (`get_forecast(..., past_days=7)`), not only the 3 shown days — otherwise the best of 3 days would always be "sunny". `system_production` labels all days but keeps only today and later for the table and the best day. The same request is used by the production log, so it shares one cached answer.
 - **Pages:** a "Sky" column (☀ Sunny / ☁ Cloudy / Normal, a dash if no data) in the 3 kW example table and on the system page.
 - **Tested:** hand data 12 / 10 / 3 / 8 kWh → sunny / sunny / cloudy / normal; `[]` → `{}`. Live Jounieh on 28 Nov: 9.68 sunny, 5.18 normal, 9.40 normal.
+- **Elia's review (changes requested):** in a rainy week the best day is low, so 80% of it is easy to reach — his test of 10 rainy days (2–3.5 kWh) gave 7 "sunny". The plan's "clear-sky max" isn't available in the forecast API.
+- **Fix (his idea, my code):** a floor from my `get_winter_sun_hours`: `winter_day_kwh = panel_kw × winter sun hours × 0.8` (3 kW in Jounieh → 5.9 kWh). Sunny = ≥ 80% of the best day **and** ≥ the floor; cloudy = < 50% of max(average, floor). The floor is a parameter of `sky_labels` (default 0), so his notification engine uses the same function.
+- **Tested:** the same 10 rainy days → 0 sunny (4 cloudy, 6 normal); the sunny week 12 / 10 / 3 / 8 → unchanged; live Jounieh still labelled correctly.
+- **Lesson:** a relative rule needs an absolute floor, or a bad period looks good compared with itself.
