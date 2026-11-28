@@ -6,6 +6,11 @@ Pure maths: no API calls and no database. The data comes from api_client.py.
 
 from sizing import PERFORMANCE_RATIO  # reuse the same 0.8 (one source of truth for both files)
 
+
+SUNNY_RATIO = 0.8  # sunny = at least 80% of the best day in the period (project plan; to confirm with Elia)
+CLOUDY_RATIO = 0.5  # cloudy = under 50% of the period's average
+
+
 def daily_sunshine(hours):  # turn the hourly forecast into one summary per day
     """Return a list of {date, kwh_m2, peak_time, peak_wm2}, one per day, in date order."""
     days = {}  # date -> that day's summary, e.g. "2026-11-15" -> {...}
@@ -86,3 +91,21 @@ def best_day(daily):  # the day with the most production among the forecast days
     if best["kwh"] <= 0:  # every day is 0 (no sun at all)
         return None  # no meaningful "best" day
     return best  # e.g. {"date": "2026-11-22", "kwh": 10.8}
+
+
+def sky_labels(daily):
+    """Label each day "sunny", "cloudy" or "normal" compared with the whole period; {} if there's no sun."""
+    values = [day["kwh"] for day in daily]  # the kWh of every day in the period
+    if not values or max(values) <= 0:  # no days, or no production at all
+        return {}  # nothing to compare -> no labels
+    best = max(values)  # the best day of the period
+    average = sum(values) / len(values)  # the period's average day
+    labels = {}  # date -> label
+    for day in daily:  # check each day
+        if day["kwh"] >= SUNNY_RATIO * best:  # close to the best day
+            labels[day["date"]] = "sunny"
+        elif day["kwh"] < CLOUDY_RATIO * average:  # far below a normal day
+            labels[day["date"]] = "cloudy"
+        else:  # in between
+            labels[day["date"]] = "normal"
+    return labels  # e.g. {"2026-11-28": "sunny", "2026-11-29": "cloudy"}
