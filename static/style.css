@@ -158,3 +158,43 @@ legend { font-weight:600; padding:0 .3rem; }
 .choice { display:flex; gap:.5rem; align-items:flex-start; margin:.4rem 0; }
 .form-card .choice input { width:auto; min-height:auto; margin-top:.3rem; }  /* checkboxes/radios keep their normal size */
 .nav a.who { color:#c7d7f5; }  /* the email in the navbar is now a link to the profile */
+
+
+/* ----------  base design + accessibility (Week 12 checklist) ---------- */
+body { line-height:1.5; }
+img { max-width:100%; height:auto; }  /* images never overflow on phones */
+
+/* skip link: hidden above the page until it gets keyboard focus */
+.skip-link { position:absolute; left:.5rem; top:-3rem; z-index:100; background:#fff; color:var(--navy);
+             padding:.5rem .8rem; border-radius:.4rem; font-weight:600; }
+.skip-link:focus { top:.5rem; }
+main:focus { outline:none; }  /* the skip-link target itself doesn't need a focus ring */
+
+/* navbar: links wrap onto a second line on small screens instead of overflowing */
+.nav nav { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; }
+.nav nav a, .nav .who, .nav .logout-form { margin-left:0; }
+.nav nav a { padding:.25rem 0; }
+.nav nav a[aria-current="page"] { color:#fff; font-weight:700; border-bottom:2px solid #f5c04a; }  /* the open page */
+
+/* flash messages: colour by type (info / success / error) */
+.flash-list { display:grid; gap:.5rem; margin-bottom:1rem; }
+.flash-list .flash { margin:0; padding:.6rem .9rem; }
+.flash-success { background:#ecf7ef; border-color:#b9dfc4; color:#14532d; }
+.flash-error { background:#fdf1f0; border-color:#e8b4ae; color:#7f1d1d; }
+
+/* one button colour everywhere (was green on some pages, blue on others) */
+.button { background:var(--blue); }
+.button:hover { background:var(--navy); filter:none; }
+
+/* inputs: 44px touch targets and a border visible enough to see (3:1 against white) */
+.search input, .auth input { min-height:2.75rem; border-color:#66736d; }
+input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
+
+/* darker grey for small text (4.5:1 even on the light grey background) */
+.hint { color:#4b5563; }
+
+@media (max-width: 38rem) {
+  .nav { padding:.7rem .9rem; }
+  .nav nav { width:100%; }  /* menu on its own line under the brand */
+  .container { padding:1rem .9rem; }
+}
