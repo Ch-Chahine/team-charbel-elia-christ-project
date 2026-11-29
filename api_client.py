@@ -108,6 +108,7 @@ def search_towns(name):  # find towns in Lebanon whose name matches what the use
             "district": place.get("admin2", ""),  # district, e.g. "Keserwan District" (can be missing)
             "lat": place.get("latitude"),  # latitude in degrees
             "lon": place.get("longitude"),  # longitude in degrees
+            "elevation": place.get("elevation"),  # metres above sea level (Christ: coast or mountain banner)
         })  # end of the dict and of append(...)
     _cache_set(cache_key, towns, TOWN_CACHE_SECONDS)  # remember the result for 24 h (after the loop, once)
     return towns  # [] if nothing matched, otherwise our clean towns
@@ -143,6 +144,7 @@ def get_town(place_id):  # get one town's details from its Open-Meteo id
         "district": place.get("admin2", ""),  # district, e.g. "Keserwan District" (can be missing)
         "lat": place.get("latitude"),  # latitude in degrees
         "lon": place.get("longitude"),  # longitude in degrees
+        "elevation": place.get("elevation"),  # metres above sea level (Christ: coast or mountain banner)
     }  # end of the town dict
     _cache_set(cache_key, town, TOWN_CACHE_SECONDS)  # remember this town for 24 h
     return town  # the clean town

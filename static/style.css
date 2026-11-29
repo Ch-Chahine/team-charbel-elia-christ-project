@@ -198,3 +198,37 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
   .nav nav { width:100%; }  /* menu on its own line under the brand */
   .container { padding:1rem .9rem; }
 }
+
+/* ---------- Christ: sun chart + accuracy ring (plain CSS, no library) ---------- */
+.sun-chart { display:flex; align-items:flex-end; gap:clamp(.5rem, 3vw, 1.5rem); height:16rem; margin:1rem 0;
+             padding:1rem 1rem .6rem; background:linear-gradient(#fffaf0, #fff); border:1px solid #e3e8ef; border-radius:1rem; }
+.sun-bar { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:.2rem; }
+.sun-icon { font-size:1.6rem; line-height:1; }
+.sky-sunny .sun-icon { color:#e8930c; }  /* decorative (aria-hidden): the word below carries the meaning */
+.sky-cloudy .sun-icon { color:#64748b; }
+.sun-value { font-weight:700; color:var(--navy); }
+.sun-value small { font-weight:400; color:#4b5563; }
+.sun-fill { width:min(100%, 5rem); min-height:.4rem; border-radius:.6rem .6rem .2rem .2rem;
+            background:linear-gradient(#ffc857, #f5a623); }
+.sky-normal .sun-fill { background:linear-gradient(#ffd98a, #f2b84b); }
+.sky-cloudy .sun-fill { background:linear-gradient(#b8c4d3, #93a4b8); }
+.sun-sky { font-size:.85rem; font-weight:600; color:#374151; }   /* Sunny / Normal / Cloudy in words */
+.sun-date { font-size:.8rem; color:#4b5563; }
+
+.accuracy-summary { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; margin:1rem 0; }
+.accuracy-summary .totals { flex:1 1 16rem; margin:0; }
+.accuracy-ring { position:relative; width:9rem; height:9rem; display:grid; place-items:center; }
+.accuracy-ring svg { position:absolute; inset:0; }
+.ring-track { fill:none; stroke:#e9eef5; stroke-width:12; }
+.ring-value { fill:none; stroke-width:12; stroke-linecap:round; }
+.ring-good .ring-value { stroke:#2e8b57; }
+.ring-ok .ring-value { stroke:#f5a623; }
+.ring-low .ring-value { stroke:#c0392b; }
+.ring-text { position:relative; display:flex; flex-direction:column; align-items:center; line-height:1.1; }
+.ring-number { font-size:1.9rem; font-weight:800; color:var(--navy); }
+.ring-label { font-size:.72rem; color:#4b5563; }
+
+
+/* ---------- region banner (drawn SVG landscape, decoration only) ---------- */
+.region-banner { margin:0 0 1.25rem; border-radius:1rem; overflow:hidden; box-shadow:0 2px 10px rgba(16,24,40,.10); }
+.region-banner svg { display:block; width:100%; height:clamp(120px, 22vw, 200px); }

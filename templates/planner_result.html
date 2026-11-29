@@ -9,6 +9,7 @@
     <div class="error-box" role="alert"><p>{{ error }}</p></div>
     <p><a class="button" href="{{ url_for('planner') }}">Back to the planner</a></p>
   {% else %}
+      {% include "_region_banner.html" %}  {# drawn landscape for the plan's town (decoration) #}
     <p>For <strong>{{ town.name }}</strong>, sized for the darkest month
        ({{ result.psh_winter }} peak sun hours a day).</p>
 

@@ -1,0 +1,19 @@
+{# Sun chart (Christ): one bar per day, plain HTML + CSS (no chart library).
+   Needs: days (list of dicts), value_key ("kwh" or "kwh_m2"), unit, label.
+   The table under it keeps the exact numbers; each bar also has an icon AND a word (not colour only). #}
+{% set top = (days | map(attribute=value_key) | max) or 1 %}  {# tallest bar = 100% #}
+<div class="sun-chart" role="img"
+     aria-label="{{ label }}: {% for d in days %}{{ d.date }} {{ d[value_key] }} {{ unit }}{{ ', ' if not loop.last }}{% endfor %}">
+  {% for d in days %}
+    {% set share = d[value_key] / top %}  {# this day compared with the best day (0 to 1) #}
+    {# sky from Charbel's solar.sky_labels when the data has it; otherwise from the share of the best day #}
+    {% set sky = d.sky or ("sunny" if share >= 0.8 else ("cloudy" if share < 0.5 else "normal")) %}
+    <div class="sun-bar sky-{{ sky }}">
+      <span class="sun-icon" aria-hidden="true">{% if sky == "sunny" %}☀{% elif sky == "cloudy" %}☁{% else %}⛅{% endif %}</span>
+      <span class="sun-value">{{ d[value_key] }} <small>{{ unit }}</small></span>
+      <span class="sun-fill" style="height: {{ (share * 100) | round | int }}%"></span>  {# bar height = share of the best day #}
+      <span class="sun-sky">{{ sky | capitalize }}</span>  {# the word, so the meaning isn't colour only #}
+      <span class="sun-date">{{ d.date }}</span>
+    </div>
+  {% endfor %}
+</div>
