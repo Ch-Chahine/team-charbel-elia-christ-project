@@ -232,3 +232,8 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 /* ---------- region banner (drawn SVG landscape, decoration only) ---------- */
 .region-banner { margin:0 0 1.25rem; border-radius:1rem; overflow:hidden; box-shadow:0 2px 10px rgba(16,24,40,.10); }
 .region-banner svg { display:block; width:100%; height:clamp(120px, 22vw, 200px); }
+
+
+/* ----------  bigger checkboxes and radio buttons (Lighthouse target size >= 24 px) ---------- */
+.form-card .choice input { width:1.5rem; height:1.5rem; margin-top:0; accent-color:var(--blue); flex-shrink:0; }
+.choice { align-items:center; }

@@ -87,3 +87,5 @@
 - **Where:** top of the town page (Charbel, one include line) and of my planner result.
 - **Tested:**
   - Jounieh → sea + mountains; Broummana → mountains, no sea; Bcharre → cedars; Zahle → fields; Tyre → olive hills + sea; Beirut → skyline. *(write what you saw)*
+
+    - Lighthouse (29 Nov 2026, local, feature/visuals before merge): Accessibility **100** on /, /appliances, /planner, /planner/result, /notifications, /profile, /town/273140 (Performance 100, SEO 100, Best Practices 96 on all — favicon 404, fixed with an inline ☀ favicon).
