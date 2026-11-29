@@ -8,16 +8,16 @@ email + password with Flask sessions.
 Run locally:   flask run --debug    ->   http://127.0.0.1:5000
 """
 import os
-from datetime import datetime, timedelta, timezone  # dates for the production log
+from datetime import datetime  # current date and time (production log, next window)
 from functools import wraps
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError  # Lebanese time (Asia/Beirut)
+from zoneinfo import ZoneInfo  # Lebanese time (Asia/Beirut); tzdata provides the data on Windows
 
 from flask import (Flask, render_template, request, redirect, url_for,
                    session, flash, abort, g)  # g = per-request storage (Week 9: g.user)
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError  # IntegrityError = a broken unique rule; SQLAlchemyError = any database error
 
-from models import db, User, Appliance, Plan, SolarSystem, ProductionLog, utc_now
+from models import db, User, Appliance, Plan, SolarSystem, ProductionLog, Notification, utc_now
 import api_client
 import solar  # our calculations (daily sunshine summary)
 import sizing
@@ -574,6 +574,8 @@ def planner():
             flash("Could not save your plan. Please try again.", "error")
             return render_template("planner.html", appliances=items,
                                    plan_data=request.form, errors={}), 500
+        add_notification(g.user.id, "plan_ready", "Your suggested solar system is ready.",  # once per plan
+                         url_for("planner_result"), f"plan_ready:plan{plan.id}")  # same key again -> ignored
         return redirect(url_for("planner_result"))  # results are recomputed there, never stored
     plan_data = {"place_id": "", "town_name": "", "autonomy_days": "1", "has_grid": "yes", "panel_w": "550"}  # defaults
     if plan:  # show the previous inputs again
@@ -731,6 +733,96 @@ def log_delete(log_id):
     else:
         flash("Reading deleted.", "success")
     return redirect(url_for("system_logs", system_id=system_id))
+
+# ---------- notifications page  -----------------------------
+# Elia's engine (check_events) CREATES notifications; this section shows and manages them.
+NOTIFICATION_PAGE_SIZE = 100  # newest 100 only
+
+
+def add_notification(user_id, kind, message, link, event_key):  # create one notification, never twice
+    """Save a notification; return False if this event was already stored (UNIQUE(user_id, event_key))."""
+    db.session.add(Notification(user_id=user_id, type=kind, message=message, link=link, event_key=event_key))
+    try:
+        db.session.commit()
+        return True
+    except IntegrityError:  # same user + same event_key already exists -> duplicate blocked
+        db.session.rollback()  # Week 10: undo, the session stays usable
+        return False
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Could not save notification")
+        return False
+
+
+def get_own_notification(notification_id):
+    notification = db.session.get(Notification, notification_id)
+    if notification is None:
+        abort(404)
+    if notification.user_id != g.user.id:
+        app.logger.warning("User %s was refused notification %s", g.user.id, notification_id)
+        abort(403)
+    return notification
+
+
+def safe_link(link):  # only our own pages: "/systems/5" yes, "https://evil.com" or "//evil.com" no
+    return link if link and link.startswith("/") and not link.startswith("//") else None
+
+
+@app.route("/notifications")
+@login_required
+def notifications():
+    items = (Notification.query.filter_by(user_id=g.user.id)  # only mine
+             .order_by(Notification.created_at.desc(), Notification.id.desc())
+             .limit(NOTIFICATION_PAGE_SIZE).all())
+    unread = sum(1 for n in items if not n.is_read)
+    return render_template("notifications.html", notifications=items, unread=unread, safe_link=safe_link)
+
+
+@app.route("/notifications/<int:notification_id>/read", methods=["POST"])
+@login_required
+def notification_read(notification_id):
+    notification = get_own_notification(notification_id)  # 404 / 403
+    notification.is_read = True
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Could not mark notification read")
+        flash("Could not update the notification. Please try again.", "error")
+    return redirect(url_for("notifications"))
+
+
+@app.route("/notifications/read-all", methods=["POST"])
+@login_required
+def notifications_read_all():
+    try:
+        (Notification.query.filter_by(user_id=g.user.id, is_read=False)  # only MY unread ones
+         .update({"is_read": True}))  # one UPDATE query for all of them
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Could not mark all notifications read")
+        flash("Could not update the notifications. Please try again.", "error")
+    else:
+        flash("All notifications marked as read.", "success")
+    return redirect(url_for("notifications"))
+
+
+@app.route("/notifications/<int:notification_id>/delete", methods=["POST"])
+@login_required
+def notification_delete(notification_id):
+    notification = get_own_notification(notification_id)
+    try:
+        db.session.delete(notification)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Could not delete notification")
+        flash("Could not delete the notification. Please try again.", "error")
+    else:
+        flash("Notification deleted.", "success")
+    return redirect(url_for("notifications"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)

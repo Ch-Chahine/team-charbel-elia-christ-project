@@ -1,6 +1,7 @@
 """Server-side validation for sign-up, log-in, town search, solar systems, appliances and the planner."""
 import math  # math.isfinite: refuse "nan" and "inf", which float() accepts
 import re
+from datetime import date, timedelta  # production log dates
 
 EMAIL = re.compile(r"^[\w.+-]+@[\w-]+\.[\w.-]+$")
 from api_client import MIN_SEARCH_LENGTH, MAX_SEARCH_LENGTH, TOWN_NAME_PATTERN  # reuse the same search rules (one source of truth)
@@ -152,7 +153,6 @@ LOG_MAX_AGE_DAYS = 365  # readings older than a year are not useful for accuracy
 
 def validate_log(form, today):  # check one production reading; today = Lebanese date, passed in by the route
     """Return (errors, values) with values = {date, actual_kwh}."""
-    from datetime import date, timedelta  # only this function needs them
     errors = {}
     values = {}
     try:  # <input type="date"> sends "2026-11-26"; anything else raises ValueError
