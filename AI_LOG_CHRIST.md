@@ -34,3 +34,17 @@
   - Add the same day again → "You already logged this day." *(write what you saw)*
   - Tomorrow's date / 600 kWh → errors under the fields. *(write what you saw)*
   - User B tries to delete A's reading → 403. *(write what you saw)*
+
+
+## 29 Nov 2026 — Notifications page + missing CSS (`feature/notifications-page`)
+- **Asked:** the routes and page for listing, reading and deleting notifications.
+- **Used:** `/notifications` (newest 100, only mine), POST `/notifications/<id>/read`, POST `/notifications/read-all` (one `UPDATE` filtered by `user_id`), POST `/notifications/<id>/delete`; `get_own_notification` (404 / 403 + log warning); `safe_link` only allows our own paths (`/...`, not `//...` or `https://...`), so a notification can never send users to another site.
+- **`add_notification(...)` helper:** `UNIQUE(user_id, event_key)` → `IntegrityError` → `rollback()` → returns `False`, so the same event is never stored twice. The planner uses it for `plan_ready` (key `plan_ready:plan<id>`); Elia can reuse it in `check_events`.
+- **Bug found:** `static/planner.css` and the `style.css` lines from my planner and production-log branches never reached `main` (my first commit had 8 files instead of 10), so the architecture drawing showed black boxes. Restored them here; delete buttons are red again (`.button.button-danger` beats `button[type=submit]`).
+- **Cleanup (Charbel's review of #17):** removed the unused imports (`timedelta`, `timezone`, `ZoneInfoNotFoundError`) and moved `validate_log`'s date imports to the top of `validators.py`.
+- **Lesson:** after pushing, compare GitHub's "Files changed" list with the files I meant to commit.
+- **Tested:**
+  - Save the planner twice → "Your suggested solar system is ready." appears once. *(write what you saw)*
+  - Mark read / mark all as read / delete → the unread number changes. *(write what you saw)*
+  - User B tries to delete A's notification → 403. *(write what you saw)*
+  - Planner result → drawing with light boxes, not black. *(write what you saw)*
