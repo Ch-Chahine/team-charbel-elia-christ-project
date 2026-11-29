@@ -58,3 +58,14 @@
   - Untick both boxes, save, reload → still unticked. *(write what you saw)*
   - Switch to "No, I am planning one" → saved; the welcome question is not asked again. *(write what you saw)*
   - Send `has_solar=maybe` (DevTools: change a radio's value) → error message, nothing saved. *(write what you saw)*
+
+  
+## 29 Nov 2026 — Base design and accessibility (`feature/base-design`)
+- **Asked:** a review of `base.html` and `style.css` against the Week 12 accessibility checklist.
+- **Changed in `base.html`:** skip link ("Skip to main content") + `<main id="main">`; `aria-label="Main"` on the menu; `aria-current="page"` on the open page (a small `nav_link` macro); flash messages use their category (`error` → red + `role="alert"`, `success` → green + `role="status"`); logout form gets the `_csrf.html` include. Kept Charbel's brand, description and footer.
+- **Changed in `style.css`** (one block at the end, teammates' rules untouched): skip-link style, wrapping navbar on phones, coloured flash messages, one blue button colour everywhere (some pages were green), 44 px inputs with a visible border, darker hint text.
+- **Checked:** contrast of every colour pair with the WCAG formula (lowest 4.9:1, white on the blue buttons); an automatic check of all 18 pages (lang, title, one h1, heading order, labels, alt text, button/link text, unique ids, skip link, aria-current) — all pass; the same check fails on the old main (no skip link), so it really detects problems.
+- **Tested:**
+  - Tab from the top of any page → "Skip to main content" appears first; Enter jumps to the content. *(write what you saw)*
+  - Chrome DevTools phone view (iPhone 12) → menu wraps, no sideways scrolling. *(write what you saw)*
+  - Lighthouse (Accessibility) before: ___ after: ___ on /, /appliances, /planner, /planner/result, /notifications, /profile. *(write the scores)*
