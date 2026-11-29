@@ -48,3 +48,13 @@
   - Mark read / mark all as read / delete → the unread number changes. *(write what you saw)*
   - User B tries to delete A's notification → 403. *(write what you saw)*
   - Planner result → drawing with light boxes, not black. *(write what you saw)*
+
+  
+## 29 Nov 2026 — Profile and preferences (`feature/profile`)
+- **Asked:** a profile page with a summary and the notification preferences.
+- **Used:** GET `/profile` (counts filtered by `user_id`: systems, appliances, unread notifications, plan yes/no); POST saves `has_solar` (allow-list yes/no, same meaning as the welcome question), `notify_weather`, `notify_performance` (an unticked checkbox sends nothing → `False`); Post/Redirect/Get. The email in the navbar now links to the profile.
+- **For Elia:** `notify_weather` / `notify_performance` are the switches his `check_events` should read before creating weather or performance notifications.
+- **Tested:**
+  - Untick both boxes, save, reload → still unticked. *(write what you saw)*
+  - Switch to "No, I am planning one" → saved; the welcome question is not asked again. *(write what you saw)*
+  - Send `has_solar=maybe` (DevTools: change a radio's value) → error message, nothing saved. *(write what you saw)*

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page narrow-page">
+  <h1>My profile</h1>
+  <p>{{ user.email }}</p>
+
+  <dl class="summary">  {# each number links to its page #}
+    <div><dt>Solar systems</dt><dd><a href="{{ url_for('systems') }}">{{ counts.systems }}</a></dd></div>
+    <div><dt>Appliances</dt><dd><a href="{{ url_for('appliances') }}">{{ counts.appliances }}</a></dd></div>
+    <div><dt>Unread notifications</dt><dd><a href="{{ url_for('notifications') }}">{{ counts.unread }}</a></dd></div>
+    <div><dt>Solar plan</dt><dd>{% if has_plan %}<a href="{{ url_for('planner_result') }}">See my plan</a>{% else %}<a href="{{ url_for('planner') }}">Not yet</a>{% endif %}</dd></div>
+  </dl>
+
+  <form class="form-card" method="post">
+    {% include "_csrf.html" %}
+    <fieldset>  {# fieldset + legend: screen readers read the question with each choice #}
+      <legend>Do you already have a solar system?</legend>
+      <label class="choice"><input type="radio" name="has_solar" value="yes" {% if user.has_solar %}checked{% endif %}> Yes, I have one</label>
+      <label class="choice"><input type="radio" name="has_solar" value="no" {% if user.has_solar == false %}checked{% endif %}> No, I am planning one</label>
+    </fieldset>
+    <fieldset>
+      <legend>Notify me about</legend>
+      <label class="choice"><input type="checkbox" name="notify_weather" {% if user.notify_weather %}checked{% endif %}>
+        Weather: sunny or cloudy tomorrow, best day for heavy appliances</label>
+      <label class="choice"><input type="checkbox" name="notify_performance" {% if user.notify_performance %}checked{% endif %}>
+        Performance: panels under-performing, reminders to log production</label>
+    </fieldset>
+    <button class="button" type="submit">Save preferences</button>
+  </form>
+</div>
+{% endblock %}
