@@ -123,26 +123,6 @@ h1 { color:var(--navy); }
 .nav .logout-form button { background:none; border:none; padding:0; color:#dbe6ff; font:inherit; cursor:pointer; }
 .nav .logout-form button:hover { color:#fff; }
 
-/* ---------- Christ: shared helpers (appliances + planner) ---------- */
-.button-secondary { background:#e5eaf2; color:var(--navy); }  /* second-choice actions */
-.button:disabled { opacity:.6; cursor:not-allowed; }  /* while a form is being sent */
-.totals { background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:.6rem .9rem; }
-.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }  /* read by screen readers only */
-
-
-/* ----------  shared helpers (appliances + planner) ---------- */
-.button-secondary { background:#e5eaf2; color:var(--navy); }  /* second-choice actions */
-.button:disabled { opacity:.6; cursor:not-allowed; }  /* while a form is being sent */
-.totals { background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:.6rem .9rem; }
-.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }  /* read by screen readers only */
-
-.totals.warning { background:#fff8e6; border-color:#e6c27a; }  /* low accuracy */
-.data-table { width:100%; border-collapse:collapse; margin-top:1rem; }
-.data-table th, .data-table td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); }
-.data-table caption { text-align:left; color:#4b5563; padding-bottom:.4rem; }
-.data-table tr.low { background:#fdf1f0; }
-.table-wrapper { overflow-x:auto; }
-
 
 /* ---------- Christ: shared helpers (appliances, planner, production log) ---------- */
 .button.button-secondary { background:#e5eaf2; color:var(--navy); }  /* second-choice actions (.button. = beats button[type=submit]) */
@@ -166,3 +146,15 @@ h1 { color:var(--navy); }
 .notification-text { margin:0 0 .3rem; }
 .notification-meta { margin:0 0 .6rem; color:#4b5563; font-size:.9rem; }
 .badge { background:var(--blue); color:#fff; border-radius:999px; padding:.05rem .5rem; font-size:.8rem; margin-right:.3rem; }
+
+
+/* ---------- profile page ---------- */
+.summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap:.75rem; margin:1rem 0; }
+.summary div { background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:.6rem .8rem; }
+.summary dt { color:#4b5563; font-size:.9rem; }
+.summary dd { margin:.2rem 0 0; font-size:1.3rem; font-weight:700; }
+fieldset { border:1px solid var(--line); border-radius:.6rem; padding:.6rem .9rem; margin:0; }
+legend { font-weight:600; padding:0 .3rem; }
+.choice { display:flex; gap:.5rem; align-items:flex-start; margin:.4rem 0; }
+.form-card .choice input { width:auto; min-height:auto; margin-top:.3rem; }  /* checkboxes/radios keep their normal size */
+.nav a.who { color:#c7d7f5; }  /* the email in the navbar is now a link to the profile */

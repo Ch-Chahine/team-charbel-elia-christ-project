@@ -823,6 +823,33 @@ def notification_delete(notification_id):
         flash("Notification deleted.", "success")
     return redirect(url_for("notifications"))
 
+# ---------- profile + preferences  ------------------------
+@app.route("/profile", methods=["GET", "POST"])  # GET = summary + form, POST = save preferences
+@login_required
+def profile():
+    if request.method == "POST":
+        mode = request.form.get("has_solar", "")  # "yes" = I own a system, "no" = I'm planning
+        if mode not in ("yes", "no"):  # allow-list: anything else is a tampered form
+            flash("Choose whether you already have a solar system.", "error")
+            return redirect(url_for("profile"))
+        g.user.has_solar = mode == "yes"  # same meaning as the welcome question
+        g.user.notify_weather = request.form.get("notify_weather") == "on"  # an unticked checkbox sends nothing -> False
+        g.user.notify_performance = request.form.get("notify_performance") == "on"
+        try:
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception("Could not save profile")
+            flash("Could not save your preferences. Please try again.", "error")
+        else:
+            flash("Preferences saved.", "success")
+        return redirect(url_for("profile"))  # Post/Redirect/Get: refresh won't send the form again
+    counts = {  # small summary; every count only looks at this user's rows
+        "systems": SolarSystem.query.filter_by(user_id=g.user.id).count(),
+        "appliances": Appliance.query.filter_by(user_id=g.user.id).count(),
+        "unread": Notification.query.filter_by(user_id=g.user.id, is_read=False).count(),
+    }
+    return render_template("profile.html", user=g.user, counts=counts, has_plan=latest_plan() is not None)
 
 if __name__ == "__main__":
     app.run(debug=True)
