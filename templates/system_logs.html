@@ -7,10 +7,13 @@
      Write the kWh your inverter shows for a day; we compare it with our estimate.</p>
 
   {% if average is not none %}  {# at least one reading could be compared #}
+   <div class="accuracy-summary">
+    {% set percent = average %}{% include "_accuracy_ring.html" %}  {# the same number as a ring #}
     <p class="totals {% if average < low_limit %}warning{% endif %}" role="status">
       Average accuracy: <strong>{{ average }}%</strong> of the estimate.
       {% if average < low_limit %}Your panels produce much less than expected. Check or clean them.{% endif %}
     </p>
+   </div>
   {% endif %}
   {% if api_failed %}
     <p class="error" role="alert">The weather service is not responding, so estimates are not shown right now.</p>

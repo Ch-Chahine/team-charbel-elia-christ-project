@@ -884,6 +884,31 @@ def profile():
     }
     return render_template("profile.html", user=g.user, counts=counts, has_plan=latest_plan() is not None)
 
+# ---------- region banner ---------------------------------
+COAST_MAX_ELEVATION = 200  # metres: below this a town is "on the coast" (Charbel's rule)
+
+
+def banner_scene(town):  # which drawn landscape to show for a town (used by _region_banner.html)
+    """Return one of: city, plain, coast, south_coast, south_hills, cedars, mountain."""
+    region = (town.get("region") or "").lower()  # e.g. "mount lebanon" ("" if missing)
+    elevation = town.get("elevation")  # metres, or None if Open-Meteo didn't send it
+    if "beirut" in region or "beyrouth" in region:  # the capital: skyline by the sea
+        return "city"
+    if any(word in region for word in ("beqaa", "bekaa", "baalbek", "hermel")):  # inland plain
+        return "plain"
+    on_coast = elevation is None or elevation < COAST_MAX_ELEVATION  # unknown height -> coast (most towns searched are)
+    if any(word in region for word in ("south", "sud", "nabat")):  # South / Nabatieh: hills and olive trees
+        return "south_coast" if on_coast else "south_hills"
+    if on_coast:  # Jounieh, Byblos, Batroun, Tripoli...: sea in front of the mountains
+        return "coast"
+    if any(word in region for word in ("north", "nord", "akkar")):  # Bcharre, Ehden...: cedars
+        return "cedars"
+    return "mountain"  # Mount Lebanon villages above 200 m: no sea
+
+
+app.jinja_env.globals["banner_scene"] = banner_scene  # lets templates call banner_scene(town)
+
+
 # ---------- error pages and security headers (Week 11, A09/A10) -----
 @app.errorhandler(CSRFError)  # missing, wrong or expired csrf_token
 def handle_csrf_error(e):

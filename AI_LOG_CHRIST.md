@@ -69,3 +69,29 @@
   - Tab from the top of any page → "Skip to main content" appears first; Enter jumps to the content. *(write what you saw)*
   - Chrome DevTools phone view (iPhone 12) → menu wraps, no sideways scrolling. *(write what you saw)*
   - Lighthouse (Accessibility) before: ___ after: ___ on /, /appliances, /planner, /planner/result, /notifications, /profile. *(write the scores)*
+
+  
+## 29 Nov 2026 — Sun charts and accuracy ring (`feature/sun-charts`)
+- **Asked:** a way to show the 3-day numbers visually; Charbel agreed with conditions (plain SVG/CSS, keep the table, icon + text not colour only, partials, PR for his and Elia's templates).
+- **Used:** `_sun_chart.html` — one bar per day, height = value ÷ best day × 100%, ☀/⛅/☁ icon (hidden from screen readers) + the word Sunny/Normal/Cloudy + `role="img"` with an `aria-label` listing every value; sky from Charbel's `sky_labels` when the data has it, otherwise from the share of the best day (≥ 80% sunny, < 50% cloudy). `_accuracy_ring.html` — SVG circle with `pathLength="100"` so `stroke-dasharray` = the percent; green ≥ 90, orange ≥ 75, red below.
+- **Where:** charts above the tables on `town.html` (Charbel) and `system_detail.html` (Elia) — one include line each; ring beside the average on my production log. Tables and the written average are kept.
+- **Tested:**
+  - Town page: sunny / cloudy / sunny bars with words, tables still there. *(write what you saw)*
+  - Production log: ring matches the written average and changes colour with low readings. *(write what you saw)*
+  - Lighthouse Accessibility on /town/<id> and /systems/<id>/logs after the change: ___ *(write the scores)*
+
+  
+## 29 Nov 2026 — Region banner (`feature/visuals`)
+- **Asked:** a picture for each town; we chose drawn landscapes instead of photos (every village gets one, no licences, no second API). Charbel's condition: coast vs mountains from the town's **elevation**, not only the region.
+- **Used:** `api_client.py` now also returns `"elevation"` (Open-Meteo already sends it). `banner_scene(town)` in `app.py` picks one of 7 scenes: Beirut → city; Bekaa/Baalbek-Hermel → plain; South/Nabatieh → south_coast (< 200 m) or south_hills; other towns < 200 m → coast (sea + mountains); North/Akkar above → cedars; the rest → mountain. Unknown elevation → coast. `_region_banner.html` draws the scene in SVG; `aria-hidden="true"` because it is decoration.
+- **Where:** top of the town page (Charbel, one include line) and of my planner result.
+- **Tested:**
+  - Jounieh → sea + mountains; Broummana → mountains, no sea; Bcharre → cedars; Zahle → fields; Tyre → olive hills + sea; Beirut → skyline. *(write what you saw)*
+
+    - Lighthouse (29 Nov 2026, local, feature/visuals before merge): Accessibility **100** on /, /appliances, /planner, /planner/result, /notifications, /profile, /town/273140 (Performance 100, SEO 100, Best Practices 96 on all — favicon 404, fixed with an inline ☀ favicon).
+
+    
+## 4 Dec 2026 — Review fix: no invented sky in the charts (`feature/visuals`)
+- **Review (Charbel):** when a day had no `sky`, `_sun_chart.html` computed one from "80% of the best shown day". That is the 3-day relative rule Elia flagged in #19: the best of 3 days is always "Sunny" and could contradict the table below. Also: indentation of the include lines, newline at the end of `app.py`.
+- **Fix:** `{% set sky = d.sky %}` only — the icon and the word appear only when `solar.sky_labels` (with the winter floor) gave a label; otherwise the bar gets `sky-none` (one neutral colour, empty word kept so bars stay aligned). Re-indented my include lines to match the code around them; added the final newline in `app.py`.
+- **Tested:** new check — on the town page and the system page, the chart's words equal the table's Sky column day by day; the sunshine chart shows no icon/word (3 × `sky-none`). *(write what you saw)*
