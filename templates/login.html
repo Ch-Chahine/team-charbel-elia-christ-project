@@ -4,7 +4,7 @@
 <h1>Log in</h1>
 {% if errors.get('form') %}<p class="error" role="alert">{{ errors['form'] }}</p>{% endif %}  {# the ONE generic message (wrong email or password) #}
 <form method="post" action="{{ url_for('login') }}" novalidate class="auth">
-  {# CSRF token added in feature/security-config #}
+  {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
   <label>Email <input type="email" name="email" value="{{ data.get('email','') }}" autocomplete="username"></label>
   {% if errors.get('email') %}<span class="error">{{ errors['email'] }}</span>{% endif %}
   <label>Password <input type="password" name="password" autocomplete="current-password"></label>

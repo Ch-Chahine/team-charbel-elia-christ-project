@@ -1,0 +1,10 @@
+{% extends "base.html" %}  {# same layout as every page: navbar, footer #}
+{% block title %}{{ title }}{% endblock %}  {# e.g. "Page not found" in the browser tab #}
+{% block content %}
+<section class="page narrow-page">  {# one centered section #}
+  <h1>{{ title }}</h1>  {# short title, e.g. "Too many attempts" #}
+  <p role="alert">{{ message }}</p>  {# what to do next; never technical details (Week 11, A10) #}
+  <p class="hint">Error {{ code }}</p>  {# the status code, useful when reporting a problem #}
+  <p><a class="button" href="{{ url_for('home') }}">Back to the home page</a></p>  {# a way out #}
+</section>
+{% endblock %}

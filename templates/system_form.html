@@ -16,7 +16,7 @@
     {% set data = form_data or {} %}  {# values typed before an error (empty on first load) #}
 
     <form class="form-card" method="post" novalidate>  {# novalidate: the server does the checking #}
-      {# CSRF token added in feature/security-config #}
+      {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
       {% if not system %}<input type="hidden" name="place_id" value="{{ town.id }}">{% endif %}  {# re-checked on the server with get_town() #}
 
       <label for="name">Name</label>
