@@ -89,3 +89,9 @@
   - Jounieh → sea + mountains; Broummana → mountains, no sea; Bcharre → cedars; Zahle → fields; Tyre → olive hills + sea; Beirut → skyline. *(write what you saw)*
 
     - Lighthouse (29 Nov 2026, local, feature/visuals before merge): Accessibility **100** on /, /appliances, /planner, /planner/result, /notifications, /profile, /town/273140 (Performance 100, SEO 100, Best Practices 96 on all — favicon 404, fixed with an inline ☀ favicon).
+
+    
+## 4 Dec 2026 — Review fix: no invented sky in the charts (`feature/visuals`)
+- **Review (Charbel):** when a day had no `sky`, `_sun_chart.html` computed one from "80% of the best shown day". That is the 3-day relative rule Elia flagged in #19: the best of 3 days is always "Sunny" and could contradict the table below. Also: indentation of the include lines, newline at the end of `app.py`.
+- **Fix:** `{% set sky = d.sky %}` only — the icon and the word appear only when `solar.sky_labels` (with the winter floor) gave a label; otherwise the bar gets `sky-none` (one neutral colour, empty word kept so bars stay aligned). Re-indented my include lines to match the code around them; added the final newline in `app.py`.
+- **Tested:** new check — on the town page and the system page, the chart's words equal the table's Sky column day by day; the sunshine chart shows no icon/word (3 × `sky-none`). *(write what you saw)*

@@ -877,3 +877,4 @@ app.jinja_env.globals["banner_scene"] = banner_scene  # lets templates call bann
 
 if __name__ == "__main__":
     app.run(debug=True)
+    

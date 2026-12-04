@@ -7,7 +7,7 @@
 {% else %}  {# we have the town #}
   <article class="detail">  {# one self-contained item (semantic HTML) #}
     {% include "_region_banner.html" %}  {# Christ: drawn landscape for this town (decoration) #}
-    <h1>{{ town.name }}</h1> {# e.g. Jounieh (auto-escaped) #}
+      <h1>{{ town.name }}</h1> {# e.g. Jounieh (auto-escaped) #}
         <p>{{ town.region or "Lebanon" }}{% if town.district %}, {{ town.district }}{% endif %}</p>  {# "Lebanon" if the API has no region #}
     <p>Coordinates: {{ town.lat }}, {{ town.lon }}</p>  {# from the API, never stored in our DB #}
         <section aria-labelledby="forecast-title">  {# a labelled section: screen readers announce its title #}
@@ -15,7 +15,7 @@
       {% if forecast_failed %}  {# get_town_forecast returned None: the API failed #}
         <p class="error" role="alert">The sunshine forecast is not available right now. Please try again in a minute.</p>
       {% elif forecast %}  {# we have daily summaries from solar.daily_sunshine #}
-              {% set days, value_key, unit, label = forecast, "kwh_m2", "kWh/m²", "Sunshine per day" %}{% include "_sun_chart.html" %}  {# Christ: bar chart; the table below keeps the numbers #}
+        {% set days, value_key, unit, label = forecast, "kwh_m2", "kWh/m²", "Sunshine per day" %}{% include "_sun_chart.html" %}  {# Christ: bar chart; the table below keeps the numbers #}
         <table>  {# a real table for tabular data (Week 12: semantic HTML) #}
           <caption>Sunshine on a flat surface, from Open-Meteo</caption>  {# describes the table #}
           <thead>  {# header row #}
@@ -53,7 +53,7 @@
         {% if example.best_window %}  {# only if a best window exists #}
                   <p>Next best time to run heavy appliances: <strong>{{ example.best_window.date }}, {{ example.best_window.start }}–{{ example.best_window.end }}</strong> ({{ example.best_window.kwh }} kWh).</p>  {# from solar.next_best_window: never in the past #}
         {% endif %}
-                {% set days, value_key, unit, label = example.daily, "kwh", "kWh", "Production per day" %}{% include "_sun_chart.html" %}  {# Christ: bar chart #}
+        {% set days, value_key, unit, label = example.daily, "kwh", "kWh", "Production per day" %}{% include "_sun_chart.html" %}  {# Christ: bar chart #}
         <table>  {# kWh per day #}
           <caption>Estimated production of a {{ example.kw }} kW system (tilt 30°, facing south)</caption>  {# describes the table #}
           <thead>

@@ -212,7 +212,8 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
             background:linear-gradient(#ffc857, #f5a623); }
 .sky-normal .sun-fill { background:linear-gradient(#ffd98a, #f2b84b); }
 .sky-cloudy .sun-fill { background:linear-gradient(#b8c4d3, #93a4b8); }
-.sun-sky { font-size:.85rem; font-weight:600; color:#374151; }   /* Sunny / Normal / Cloudy in words */
+.sky-none .sun-fill { background:linear-gradient(#f9d48f, #eebc5c); }  /* no sky label: one neutral colour, no meaning implied */
+.sun-sky { font-size:.85rem; font-weight:600; color:#374151; min-height:1.3em; }   /* Sunny / Normal / Cloudy in words */
 .sun-date { font-size:.8rem; color:#4b5563; }
 
 .accuracy-summary { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; margin:1rem 0; }
