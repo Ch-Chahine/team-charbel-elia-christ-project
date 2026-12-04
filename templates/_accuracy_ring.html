@@ -1,0 +1,11 @@
+{# Accuracy ring (Christ): average accuracy as a circle (SVG). Needs: percent.
+   Colour AND words tell the level: 90%+ good, 75-89% ok, under 75% low. #}
+{% set level = "good" if percent >= 90 else ("ok" if percent >= 75 else "low") %}
+<div class="accuracy-ring ring-{{ level }}" role="img" aria-label="Average accuracy {{ percent }}% of the estimate">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="50" class="ring-track"/>
+    <circle cx="60" cy="60" r="50" class="ring-value" pathLength="100"
+            stroke-dasharray="{{ [percent, 100] | min }} 100" transform="rotate(-90 60 60)"/>  {# filled part = percent (max 100) #}
+  </svg>
+  <div class="ring-text"><span class="ring-number">{{ percent }}%</span><span class="ring-label">of the estimate</span></div>
+</div>

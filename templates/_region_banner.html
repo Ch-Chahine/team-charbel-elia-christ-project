@@ -1,0 +1,61 @@
+{# Region banner (Christ): a drawn landscape for the town. Needs: town (dict with region + elevation).
+   The scene is chosen in Python by banner_scene() in app.py. Pure decoration -> aria-hidden. #}
+{% set scene = banner_scene(town) %}
+{% set sea = scene in ("coast", "south_coast", "city") %}
+{% macro houses(points) -%}  {# small white houses with red roofs = a village #}
+  {% for x, y in points %}<g transform="translate({{ x }},{{ y }})"><rect x="-9" y="-9" width="18" height="12" fill="#fffaf0"/><polygon points="-11,-9 0,-17 11,-9" fill="#c0573e"/><rect x="-2" y="-4" width="4" height="7" fill="#8a6a4a"/></g>{% endfor %}
+{%- endmacro %}
+<div class="region-banner" aria-hidden="true">
+  <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <linearGradient id="banner-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d4fb"/><stop offset=".75" stop-color="#ffeccc"/></linearGradient>
+      <linearGradient id="banner-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa6d6"/><stop offset="1" stop-color="#2f7fb5"/></linearGradient>
+      <radialGradient id="banner-glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="800" height="220" fill="url(#banner-sky)"/>
+    <circle cx="680" cy="55" r="70" fill="url(#banner-glow)"/>
+    <circle cx="680" cy="55" r="26" fill="#f5a623"/>  {# the sun #}
+
+    {% if scene == "city" %}  {# Beirut: skyline by the sea #}
+      <path d="M0,168 L800,168 L800,220 L0,220 Z" fill="url(#banner-sea)"/>
+      <g fill="#8fa5bd">{% for x, h in ((30,60),(80,95),(130,70),(185,125),(245,80),(300,140),(360,100),(420,72),(470,115),(530,66),(580,90)) %}<rect x="{{ x }}" y="{{ 168 - h }}" width="46" height="{{ h }}" rx="3"/>{% endfor %}</g>
+      <g fill="#fff6dd" opacity=".75">{% for x in (40,92,196,256,312,372,482,592) %}{% for y in (110,130,150) %}<rect x="{{ x }}" y="{{ y }}" width="7" height="7"/><rect x="{{ x + 18 }}" y="{{ y }}" width="7" height="7"/>{% endfor %}{% endfor %}</g>
+      <path d="M680,180 l30,0 l-6,8 l-20,0 z M694,180 l0,-26 l14,22 z" fill="#ffffff"/>
+
+    {% elif scene == "plain" %}  {# Bekaa: wide fields between two mountain ranges #}
+      <path d="M0,120 L90,70 L170,105 L260,60 L360,115 L360,150 L0,150 Z" fill="#a9bccf"/>
+      <path d="M430,118 L520,72 L600,100 L690,66 L800,110 L800,150 L430,150 Z" fill="#9db2c7"/>
+      <path d="M0,140 C200,128 600,128 800,140 L800,220 L0,220 Z" fill="#c9b56a"/>
+      <g stroke="#b29a4f" stroke-width="2" opacity=".7">{% for i in range(9) %}<path d="M{{ 400 + (i - 4) * 30 }},140 L{{ 400 + (i - 4) * 140 }},220" fill="none"/>{% endfor %}</g>
+      <path d="M0,150 C200,142 600,142 800,150 L800,158 C600,150 200,150 0,158 Z" fill="#9bbd6c"/>
+      {{ houses(((120,150),(146,152),(640,150),(666,148))) }}
+
+    {% elif scene in ("south_coast", "south_hills") %}  {# South: rolling hills and olive trees (+ sea on the coast) #}
+      {% if sea %}<path d="M0,150 C80,148 160,150 240,152 L240,220 L0,220 Z" fill="url(#banner-sea)"/>{% endif %}
+      <path d="M{{ 150 if sea else 0 }},220 C230,150 330,120 450,128 C560,135 650,110 800,118 L800,220 Z" fill="#b6c98a"/>
+      {% if not sea %}<path d="M0,220 C80,160 200,140 320,150 C420,158 480,185 540,220 Z" fill="#a9bf7c"/>{% endif %}
+      <path d="M330,220 C420,170 560,160 800,168 L800,220 Z" fill="#9fb873"/>
+      {% for x, y in ((420,150),(480,146),(560,152),(650,140),(720,146)) + ((() if sea else ((90,168),(170,158))) ) %}<g transform="translate({{ x }},{{ y }})"><rect x="-2" y="0" width="4" height="12" fill="#7a5a3a"/><ellipse cx="0" cy="-3" rx="15" ry="10" fill="#75904d"/></g>{% endfor %}
+      {{ houses(((300,150),(328,146),(355,152))) }}
+
+    {% else %}  {# coast / mountain / cedars: Mount Lebanon and the North #}
+      <path d="M180,150 L300,62 L380,110 L470,48 L560,105 L640,70 L800,140 L800,150 Z" fill="#a9bccf"/>
+      <path d="M300,62 L322,80 L310,78 L296,86 L284,76 Z M470,48 L494,68 L480,66 L466,74 L452,64 Z" fill="#ffffff"/>  {# snow #}
+      {% if not sea %}<path d="M0,150 L80,96 L170,130 L230,150 Z" fill="#a9bccf"/>{% endif %}
+      <path d="M{{ 260 if sea else 0 }},150 L380,96 L470,128 L580,88 L700,126 L800,104 L800,160 L{{ 260 if sea else 0 }},160 Z" fill="#8ea6be"/>
+      <path d="M{{ 220 if sea else 0 }},220 C300,160 420,142 560,146 C660,148 740,136 800,140 L800,220 Z" fill="#8fb67a"/>
+      {% if not sea %}<path d="M0,170 C120,150 220,150 330,165 C420,178 470,200 500,220 L0,220 Z" fill="#86ad71"/>{% endif %}
+      <path d="M420,220 C520,180 660,170 800,174 L800,220 Z" fill="#7aa566"/>
+      {% if sea %}
+        <path d="M0,150 L250,150 C238,175 225,200 212,220 L0,220 Z" fill="url(#banner-sea)"/>
+        <path d="M60,170 l26,0 l-5,7 l-17,0 z M72,170 l0,-22 l12,18 z" fill="#ffffff"/>  {# a small boat #}
+      {% endif %}
+      {% if scene == "cedars" %}  {# the cedars of the North #}
+        {% for x, y in ((520,168),(580,160),(640,166),(700,158),(90,176),(150,170)) %}<g transform="translate({{ x }},{{ y }})"><rect x="-3" y="-2" width="6" height="14" fill="#6b4a2f"/><path d="M-24,0 L0,-11 L24,0 Z M-18,-9 L0,-20 L18,-9 Z M-11,-17 L0,-27 L11,-17 Z" fill="#3f6b3a"/></g>{% endfor %}
+        {{ houses(((330,166),(358,160))) }}
+      {% else %}
+        {{ houses(((330,166),(358,160),(386,166),(470,152),(498,156))) }}
+      {% endif %}
+    {% endif %}
+  </svg>
+</div>
