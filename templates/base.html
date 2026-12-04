@@ -29,7 +29,10 @@
         {{ nav_link('appliances', 'My Appliances') }}
         {{ nav_link('planner', 'Planner') }}
         {{ nav_link('systems', 'My Systems') }}
-        {{ nav_link('notifications', 'Notifications') }}  {# Christ: the page; Elia adds the unread count (bell) #}
+        <a href="{{ url_for('notifications') }}"{% if request.endpoint == 'notifications' %} aria-current="page"{% endif %}
+           {% if unread_count %}aria-label="Notifications, {{ unread_count }} unread"{% endif %}>  {# screen readers hear the count #}
+          <span aria-hidden="true">🔔</span> Notifications{% if unread_count %} <span class="badge nav-badge">{{ unread_count if unread_count < 100 else "99+" }}</span>{% endif %}
+        </a>  {# Elia: the bell; the count comes from inject_globals in app.py #}
 
         {{ nav_link('profile', current_user.email, 'who') }}  {# Christ: profile + preferences #}
         <form method="post" action="{{ url_for('logout') }}" class="logout-form">  {# POST, not a link (Week 9) #}
