@@ -8,7 +8,7 @@ email + password with Flask sessions.
 Run locally:   flask run --debug    ->   http://127.0.0.1:5000
 """
 import os
-from datetime import datetime  # current date and time (production log, next window)
+from datetime import datetime, timedelta  # current date and time; timedelta = a duration (session lifetime)
 from functools import wraps
 from zoneinfo import ZoneInfo  # Lebanese time (Asia/Beirut); tzdata provides the data on Windows
 
@@ -16,6 +16,10 @@ from flask import (Flask, render_template, request, redirect, url_for,
                    session, flash, abort, g)  # g = per-request storage (Week 9: g.user)
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError  # IntegrityError = a broken unique rule; SQLAlchemyError = any database error
+from werkzeug.middleware.proxy_fix import ProxyFix  # trust Render's proxy for the visitor's real IP and https
+from flask_wtf.csrf import CSRFProtect, CSRFError  # CSRF tokens on every POST form (Week 11, A01)
+from flask_limiter import Limiter  # rate limiting: stop brute force (Week 11)
+from flask_limiter.util import get_remote_address  # limits are counted per visitor IP address
 
 from models import db, User, Appliance, Plan, SolarSystem, ProductionLog, Notification, utc_now
 import api_client
@@ -25,7 +29,30 @@ from validators import (validate_signup, validate_login, validate_search, valida
                         validate_plan, validate_appliance, validate_log, SYSTEM_RANGES)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+
+# ---------- security configuration (Week 11, A02 misconfiguration) ----------
+ON_RENDER = os.environ.get("RENDER") == "true"  # Render always sets RENDER=true; on our laptops it's missing
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "")  # signs the session cookie; never written in the code
+if ON_RENDER and len(SECRET_KEY) < 32:  # missing or too short on the live site
+    raise RuntimeError("Set a long random SECRET_KEY in Render's environment "  # refuse to start: a weak key
+                       "(python -c \"import secrets; print(secrets.token_hex(32))\")")  # lets anyone forge a session
+app.secret_key = SECRET_KEY or "dev-only-local-key"  # the fallback is only reachable on a laptop (never on Render)
+
+app.config.update(  # cookie and request settings (Week 9 + Week 11 slides)
+    SESSION_COOKIE_HTTPONLY=True,  # JavaScript can't read the session cookie (blocks theft through XSS)
+    SESSION_COOKIE_SAMESITE="Lax",  # the cookie isn't sent with cross-site POSTs (CSRF help)
+    SESSION_COOKIE_SECURE=ON_RENDER,  # HTTPS-only on Render; off locally, where http://127.0.0.1 would drop it
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),  # log out after 30 minutes without any request
+    MAX_CONTENT_LENGTH=1024 * 1024,  # refuse request bodies over 1 MB: our forms are tiny (denial-of-service help)
+)
+
+if ON_RENDER:  # Render puts a proxy in front of the app
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # use the visitor's IP and https from that ONE proxy
+
+csrf = CSRFProtect(app)  # every POST now needs a valid csrf_token, or Flask answers 400 (see handle_csrf_error)
+limiter = Limiter(get_remote_address, app=app,  # count requests per visitor IP address
+                  storage_uri="memory://")  # counters kept in memory (one Render instance; reset on restart)
 
 
 EXAMPLE_KW = 3          # example system size: 3 kW, a typical Lebanese home system
@@ -111,6 +138,7 @@ def home():
 
 
 @app.route("/search")  # GET /search?q=jounieh -> results page
+@limiter.limit("30 per minute")  # each search calls Open-Meteo: stop one visitor from flooding it (Week 11)
 def search():  # show the towns that match the search box
     errors, query = validate_search(request.args)  # check ?q=...; query = cleaned text, errors = {} if valid
     towns = []  # default: no towns to show
@@ -162,6 +190,7 @@ DUMMY_HASH = generate_password_hash(os.urandom(16).hex())  # nobody knows this p
 
 
 @app.route("/signup", methods=["GET", "POST"])  # GET shows the form, POST creates the account
+@limiter.limit("10 per hour", methods=["POST"])  # at most 10 sign-up attempts per hour per IP (mass fake accounts)
 def signup():  # create a new account
     if request.method == "POST":  # the form was submitted
         errors, email = validate_signup(request.form)  # check every field on the server (never trust the browser)
@@ -181,12 +210,14 @@ def signup():  # create a new account
             return render_template("signup.html", errors=errors, data={"email": email}), 400  # show the form again
         session.clear()  # drop anything already in the session (against session fixation)
         session["user_id"] = user.id  # log the new user in: store only the small id
+        session.permanent = True  # use PERMANENT_SESSION_LIFETIME (30 minutes of inactivity)
         flash("Welcome! Your account was created.")  # one-time message on the next page
         return redirect(url_for("welcome"))  # next step: the onboarding question
     return render_template("signup.html", errors={}, data={})  # GET: empty form
 
 
 @app.route("/login", methods=["GET", "POST"])  # GET shows the form, POST checks the credentials
+@limiter.limit("5 per minute", methods=["POST"])  # 6th attempt in a minute -> 429 (password guessing, Week 11)
 def login():  # start a session for an existing user
     if request.method == "POST":  # the form was submitted
         errors, email = validate_login(request.form)  # both fields filled in?
@@ -202,6 +233,7 @@ def login():  # start a session for an existing user
             return render_template("login.html", errors=errors, data={"email": email}), 401  # 401 = not authenticated
         session.clear()  # new login -> brand-new session (against session fixation)
         session["user_id"] = user.id  # remember who is logged in
+        session.permanent = True  # use PERMANENT_SESSION_LIFETIME (30 minutes of inactivity)
         flash("You are logged in.")  # one-time message
         if user.has_solar is None:  # never answered the onboarding question
             return redirect(url_for("welcome"))  # ask it now
@@ -527,6 +559,7 @@ def can_save_as_system(result):  # can "I installed this" save the suggestion as
 
 
 @app.route("/api/towns")  # GET /api/towns?q=jou -> JSON list for the planner's town search box
+@limiter.limit("30 per minute")  # same Open-Meteo search as /search, same limit
 @login_required  # only the planner uses it
 def api_towns():
     errors, query = validate_search(request.args)  # same rules as /search (2-60 characters, allowed letters)
@@ -875,6 +908,51 @@ def banner_scene(town):  # which drawn landscape to show for a town (used by _re
 
 app.jinja_env.globals["banner_scene"] = banner_scene  # lets templates call banner_scene(town)
 
-if __name__ == "__main__":
-    app.run(debug=True)
-    
+
+# ---------- error pages and security headers (Week 11, A09/A10) -----
+@app.errorhandler(CSRFError)  # missing, wrong or expired csrf_token
+def handle_csrf_error(e):
+    app.logger.warning("CSRF failure on %s: %s", request.path, e.description)  # log it (no token in the log)
+    return render_template("error.html", code=400, title="This form expired",  # friendly page, no details
+                           message="Please go back, refresh the page and try again."), 400
+
+
+@app.errorhandler(403)  # abort(403): someone else's system, appliance, log...
+def forbidden(e):
+    return render_template("error.html", code=403, title="Not allowed",
+                           message="This page belongs to another account."), 403
+
+
+@app.errorhandler(404)  # unknown page or id
+def not_found(e):
+    return render_template("error.html", code=404, title="Page not found",
+                           message="This page doesn't exist or was deleted."), 404
+
+
+@app.errorhandler(429)  # a @limiter.limit was exceeded
+def too_many_requests(e):
+    app.logger.warning("Rate limit hit on %s from %s", request.path, get_remote_address())  # possible attack
+    return render_template("error.html", code=429, title="Too many attempts",
+                           message="Please wait a minute and try again."), 429
+
+
+@app.errorhandler(500)  # an unexpected error in our code
+def server_error(e):
+    db.session.rollback()  # clean any half-done database transaction (Week 11 slide)
+    app.logger.error("500 on %s: %s", request.path, getattr(e, "original_exception", e))  # details in the log only
+    return render_template("error.html", code=500, title="Something went wrong",
+                           message="Please try again in a minute."), 500  # never a stack trace for the visitor
+
+
+@app.after_request  # runs after every route, just before the response leaves
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"  # the browser must trust our Content-Type (no guessing)
+    response.headers["X-Frame-Options"] = "DENY"  # no other site can show our pages in a frame (clickjacking)
+    response.headers["Referrer-Policy"] = "same-origin"  # our URLs are not sent to other sites
+    if ON_RENDER:  # HTTPS exists only on the live site
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"  # HSTS: always use HTTPS for a year
+    return response
+
+
+if __name__ == "__main__":  # only for "python app.py"; Render uses gunicorn and skips this
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")  # debug only when asked for (Week 11 slide)

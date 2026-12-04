@@ -20,7 +20,7 @@
           <div class="card-actions">
             <a href="{{ url_for('system_edit', system_id=system.id) }}">Edit</a>  {# GET: just opens the form #}
             <form method="post" action="{{ url_for('system_delete', system_id=system.id) }}">  {# POST: deleting changes data #}
-              {# CSRF token added in feature/security-config #}
+              {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
               <button class="button button-danger" type="submit">Delete</button>
             </form>
           </div>
