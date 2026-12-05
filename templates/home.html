@@ -3,9 +3,7 @@
 {% block title %}SolarSmart Lebanon{% endblock %}  {# browser tab title #}
 {% block content %}
 <div class="dash">  {# same spacing as the town dashboard #}
-  {% set town = {"region": "Mount Lebanon", "elevation": 0} %}{% include "_region_banner.html" %}  {# Christ's banner, coast scene (decoration) #}
-
-  <div class="home-top">  {# headline + search on the left, "how it works" on the right #}
+  <div class="home-top home-photo">  {# solar-panel photo behind (static/img/solar-hero.png); headline + search left, "how it works" right #}
     <section class="home-hero" aria-labelledby="home-title">
       <p class="dash-eyebrow">Solar forecasts for every town in Lebanon</p>  {# small line above the headline #}
       <h1 id="home-title">How much sun will your town get?</h1>  {# the page's only h1 #}
