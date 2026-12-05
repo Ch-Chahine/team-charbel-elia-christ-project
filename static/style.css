@@ -848,3 +848,49 @@ legend { font-weight: 700; color: var(--ink); padding: 0 .35rem; }
   .home-steps { padding: 1.3rem 1.2rem; }
   .results-search { padding: .85rem; }
 }
+
+/* =====================================================================
+   26. Solar-panel photo (static/img/solar-hero.png)
+   Home top section and the left panel of log in / sign up / welcome.
+   A dark overlay keeps white text readable (at least 4.5:1) even over the bright sun.
+   ===================================================================== */
+.home-photo {
+  position: relative; overflow: hidden; padding: 1.5rem; border-radius: 1.75rem; isolation: isolate;
+  background:
+    linear-gradient(100deg, rgba(15,36,64,.92) 0%, rgba(15,36,64,.80) 45%, rgba(15,36,64,.45) 100%),
+    url("img/solar-hero.png") center 60% / cover no-repeat, var(--ink);
+  box-shadow: 0 16px 44px rgba(15,36,64,.25);
+}
+/* the headline sits straight on the photo, in white */
+.home-photo .home-hero { background: none; border: 0; box-shadow: none; padding: 1rem .75rem; }
+.home-photo .home-hero h1 { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.home-photo .home-hero .lead { color: #e2e8f0; }
+.home-photo .dash-eyebrow { color: #fcd34d; }  /* warm yellow on dark: 10:1 */
+.home-photo .search-card { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.25); border: 0; }
+.home-photo .quick-towns .hint { color: #e2e8f0; }
+.home-photo .quick-towns a { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25);
+                             -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.home-photo .quick-towns a:hover { background: rgba(255,255,255,.26); color: #fff; }
+.home-photo .quick-towns a .icon { color: #fcd34d; }
+/* "How it works": frosted glass on the photo */
+.home-photo .home-steps { background: rgba(15,36,64,.55); border: 1px solid rgba(255,255,255,.18); box-shadow: none;
+                          -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+.home-photo .home-steps::before { display: none; }
+
+/* log in / sign up / welcome: the photo behind the dark left panel */
+.auth-side {
+  background:
+    linear-gradient(170deg, rgba(15,36,64,.80) 0%, rgba(15,36,64,.90) 55%, rgba(15,36,64,.97) 100%),
+    url("img/solar-hero.png") center 40% / cover no-repeat, var(--ink);
+}
+.auth-side::before { display: none; }
+
+@media (max-width: 62rem) {
+  .home-photo { background:
+    linear-gradient(180deg, rgba(15,36,64,.88) 0%, rgba(15,36,64,.78) 50%, rgba(15,36,64,.88) 100%),
+    url("img/solar-hero.png") center / cover no-repeat, var(--ink); }
+}
+@media (max-width: 38rem) {
+  .home-photo { padding: .9rem; border-radius: 1.3rem; }
+  .home-photo .home-hero { padding: .5rem .25rem; }
+}
