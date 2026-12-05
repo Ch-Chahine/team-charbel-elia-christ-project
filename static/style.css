@@ -238,3 +238,5 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 /* ----------  bigger checkboxes and radio buttons (Lighthouse target size >= 24 px) ---------- */
 .form-card .choice input { width:1.5rem; height:1.5rem; margin-top:0; accent-color:var(--blue); flex-shrink:0; }
 .choice { align-items:center; }
+/* Notification bell (Elia): the unread count next to "Notifications" in the navbar */
+.nav .nav-badge { margin:0 0 0 .3rem; background:#f5a623; color:#1b2a41; font-weight:700; }

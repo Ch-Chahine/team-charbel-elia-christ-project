@@ -105,8 +105,11 @@ with app.app_context():
 
 @app.context_processor
 def inject_globals():
-    """Make the logged-in user available in templates as current_user."""
-    return {"current_user": g.get("user")}  # set by load_current_user (None if logged out); no second query
+    """Make the logged-in user and their unread count (the bell) available in every template."""
+    user = g.get("user")  # set by load_current_user (None if logged out); no second user query
+    unread = (Notification.query.filter_by(user_id=user.id, is_read=False).count()  # one COUNT query, only MY rows
+              if user else 0)  # logged out -> no bell
+    return {"current_user": user, "unread_count": unread}  # used by base.html
 
 
 def login_required(view):
@@ -883,6 +886,111 @@ def profile():
         "unread": Notification.query.filter_by(user_id=g.user.id, is_read=False).count(),
     }
     return render_template("profile.html", user=g.user, counts=counts, has_plan=latest_plan() is not None)
+
+# ---------- notification engine (Elia) -----------------------------
+# Creates notifications automatically; Christ's page (above) shows and manages them.
+CHECK_EVERY = timedelta(hours=3)  # check each user at most every 3 hours (forecasts change slowly)
+LOG_REMINDER_DAYS = 3  # remind when a system has no reading for 3 days
+MIN_DAYS_FOR_UNDERPERFORM = 3  # need 3 compared days: one bad reading is not a trend
+
+
+def weather_events(user, system, town, today, link):  # sunny / cloudy tomorrow + best day, for one system
+    """Return how many new weather notifications were saved for this system."""
+    production = system_production(town["lat"], town["lon"],  # Charbel's function: same numbers as the system page
+                                   system.panel_kw, system.tilt, system.azimuth)
+    if not production or not production["daily"]:  # None = API failed, [] = no data -> nothing to say
+        return 0
+    days = {day["date"]: day for day in production["daily"]}  # "2026-12-05" -> {"kwh": ..., "sky": ...}
+    tomorrow = (today + timedelta(days=1)).isoformat()  # e.g. "2026-12-05"
+    nxt = days.get(tomorrow)  # tomorrow's estimate, or None
+    made = 0  # count of new notifications
+    if nxt and nxt["sky"] == "sunny":  # sky_labels: >= 80% of the best day AND above the winter floor
+        window = production["best_window"]  # best 4 hours that haven't finished yet
+        when = (f" Best time: {window['start']}-{window['end']}."  # add the window if it is tomorrow
+                if window and window["date"] == tomorrow else "")
+        made += add_notification(user.id, "sunny_day",  # Christ's helper: False if already stored
+                                 f"Sunny tomorrow for {system.name}: about {nxt['kwh']} kWh.{when}",
+                                 link, f"sunny:{tomorrow}:system{system.id}")  # one per system per day
+    elif nxt and nxt["sky"] == "cloudy":  # below half of a normal day
+        made += add_notification(user.id, "cloudy_day",
+                                 f"Cloudy tomorrow for {system.name}: only about {nxt['kwh']} kWh. "
+                                 "Move heavy appliances to a sunnier day if you can.",
+                                 link, f"cloudy:{tomorrow}:system{system.id}")
+    best = production["best_day"]  # best of today and the next days (or None)
+    already_told = best and nxt and best["date"] == tomorrow and nxt["sky"] == "sunny"  # same news as above
+    if best and best["date"] > today.isoformat() and not already_told:  # a FUTURE best day, not repeated
+        made += add_notification(user.id, "best_day",
+                                 f"Best day for heavy appliances with {system.name}: "
+                                 f"{best['date']} (about {best['kwh']} kWh).",
+                                 link, f"best:{best['date']}:system{system.id}")
+    return made
+
+
+def performance_events(user, system, town, today):  # low production + missing readings, for one system
+    """Return how many new performance notifications were saved for this system."""
+    made = 0
+    logs_link = url_for("system_logs", system_id=system.id)  # Christ's production log page
+    estimates = estimates_by_date(system, town)  # Christ's function: {"2026-12-01": 12.3, ...}, {} if the API failed
+    week_ago = today - timedelta(days=7)  # look at the last 7 finished days
+    recent = (ProductionLog.query  # this system's readings only
+              .filter(ProductionLog.system_id == system.id,
+                      ProductionLog.date >= week_ago, ProductionLog.date < today)  # today isn't finished
+              .all())
+    ratios = [log.actual_kwh / estimates[log.date.isoformat()]  # measured / estimated (1.0 = as expected)
+              for log in recent if estimates.get(log.date.isoformat())]  # skip days with no (or zero) estimate
+    if len(ratios) >= MIN_DAYS_FOR_UNDERPERFORM:  # enough days to call it a trend
+        average = sum(ratios) / len(ratios)  # average accuracy
+        if average < UNDERPERFORM_RATIO:  # under 75%, the same limit as the log page
+            year, week, _ = today.isocalendar()  # e.g. (2026, 49, 5)
+            made += add_notification(user.id, "underperform",
+                                     f"{system.name} produced only {round(average * 100)}% of the estimate "
+                                     "this week. Check or clean the panels.",
+                                     logs_link, f"underperform:{year}-W{week:02d}:system{system.id}")  # once a week
+    last = (ProductionLog.query.filter_by(system_id=system.id)  # the newest reading, or None
+            .order_by(ProductionLog.date.desc()).first())
+    if last is None or (today - last.date).days >= LOG_REMINDER_DAYS:  # never logged, or 3+ days ago
+        since = last.date.isoformat() if last else "never"  # part of the key: ONE reminder per gap
+        message = (f"No production reading for {system.name} since {since}. Add your inverter's kWh."
+                   if last else f"Add a first production reading for {system.name} to compare it with the estimate.")
+        made += add_notification(user.id, "log_reminder", message,
+                                 logs_link, f"logremind:{since}:system{system.id}")
+    return made
+
+
+def check_events(user):  # the whole check for one user
+    """Create the user's notifications, at most every 3 hours; return how many new ones were saved."""
+    now = utc_now()  # naive UTC, same as the column (models.py)
+    if user.last_checked_at and now - user.last_checked_at < CHECK_EVERY:  # checked recently
+        return 0  # nothing to do: no API calls, no queries
+    user.last_checked_at = now  # mark it FIRST, so a second tab doesn't run the same check
+    db.session.commit()  # save the time
+    if not (user.notify_weather or user.notify_performance):  # both preferences off (profile page)
+        return 0
+    today = lebanon_today()  # Lebanese date (Render's clock is UTC)
+    created = 0
+    for system in SolarSystem.query.filter_by(user_id=user.id).all():  # only this user's systems (max 10)
+        town = api_client.get_town(system.place_id)  # cached 24 h; None or {} if unavailable
+        if not town:  # can't compute anything for this system right now
+            continue
+        if user.notify_weather:  # "Weather" preference
+            created += weather_events(user, system, town, today, url_for("system_detail", system_id=system.id))
+        if user.notify_performance:  # "Performance" preference
+            created += performance_events(user, system, town, today)
+    return created
+
+
+@app.before_request  # registered after load_current_user, so g.user is already set
+def run_notification_check():  # run the engine quietly while the user browses
+    if g.get("user") is None or request.method != "GET":  # logged out, or a form submission
+        return
+    if request.endpoint in (None, "static", "api_towns"):  # 404s, CSS files, the planner's JSON search
+        return
+    try:  # a failing check must NEVER break the page the user asked for
+        check_events(g.user)
+    except Exception:  # any error: API, database, our code (broad on purpose here)
+        db.session.rollback()  # leave the session clean for the page
+        app.logger.exception("Notification check failed for user %s", g.user.id)  # details in the log only
+
 
 # ---------- region banner ---------------------------------
 COAST_MAX_ELEVATION = 200  # metres: below this a town is "on the coast" (Charbel's rule)
