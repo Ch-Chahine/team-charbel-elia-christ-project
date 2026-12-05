@@ -98,7 +98,13 @@ def database_uri():
 
 app.config["SQLALCHEMY_DATABASE_URI"] = database_uri()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-db.init_app(app)
+# Database connection health (fixes the intermittent "SSL connection has been closed unexpectedly" on Render)
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {   # options passed to SQLAlchemy's create_engine()
+    "pool_pre_ping": True,                    # test each pooled connection with a tiny "SELECT 1" before using it;
+                                              # if Render closed it, SQLAlchemy opens a fresh one instead of crashing
+    "pool_recycle": 280,                      # throw away connections older than 280 s before the server drops them
+}
+db.init_app(app)                              # must stay AFTER the options, because the engine is built from them
 with app.app_context():
     db.create_all()
 
