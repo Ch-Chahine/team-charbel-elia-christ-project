@@ -1,10 +1,17 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}Solar planner{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='planner.css') }}">{% endblock %}
 {% block content %}
 <section class="planner-page" aria-labelledby="planner-title">
-  <h1 id="planner-title">Solar system planner</h1>
-  <p>Tell us where you live and what backup you need. We size the system for winter so it is enough all year.</p>
+  <header class="page-hero">
+    <span class="page-hero-icon">{{ icon("calc") }}</span>
+    <div class="page-hero-text">
+      <p class="dash-eyebrow">Step 2 of 2 · Size your system</p>
+      <h1 id="planner-title">Solar system planner</h1>
+      <p>Tell us where you live and what backup you need. We size the system for winter so it is enough all year.</p>
+    </div>
+  </header>
 
   {% if errors %}  {# server-side errors: one summary at the top, announced by screen readers #}
     <div class="error-box" role="alert">
@@ -14,8 +21,9 @@
   {% endif %}
 
   <div class="planner-card">
-    <p><strong>{{ appliances|length }}</strong> appliance{{ '' if appliances|length == 1 else 's' }} will be used.
-       <a href="{{ url_for('appliances') }}">Edit my appliances</a></p>
+    <p class="planner-count"><span class="item-icon">{{ icon("plug") }}</span>
+       <span><strong>{{ appliances|length }}</strong> appliance{{ '' if appliances|length == 1 else 's' }} will be used.
+       <a href="{{ url_for('appliances') }}">Edit my appliances</a></span></p>
 
     <form method="post" action="{{ url_for('planner') }}" id="planner-form">
       {% include "_csrf.html" %}
@@ -33,6 +41,7 @@
         {% if errors.place_id %}<p class="error">{{ errors.place_id }}</p>{% endif %}
       </div>
 
+      <div class="form-row">  {# the three settings side by side on wide screens #}
       <div class="form-group">
         <label for="autonomy_days">Battery autonomy</label>
         <select name="autonomy_days" id="autonomy_days" aria-describedby="autonomy-hint">
@@ -60,8 +69,9 @@
                value="{{ plan_data.get('panel_w', '550') }}" aria-describedby="panel-hint">
         <p id="panel-hint" class="field-hint">Most panels sold in Lebanon are 550 W.</p>
       </div>
+      </div>
 
-      <button type="submit" class="button" id="calculate-button">Calculate my solar system</button>
+      <button type="submit" class="button button-sun button-lg" id="calculate-button">Calculate my solar system</button>
     </form>
   </div>
 </section>

@@ -1,42 +1,63 @@
 {% extends "base.html" %}  {# shared layout #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}My appliances{% endblock %}
 {% block content %}
 <div class="page">
-  <div class="page-heading">
-    <div>
+  <header class="page-hero">  {# title card: icon, title, intro, main action #}
+    <span class="page-hero-icon">{{ icon("plug") }}</span>
+    <div class="page-hero-text">
+      <p class="dash-eyebrow">Step 1 of 2 · Your household</p>
       <h1>My appliances</h1>
       <p>Add the appliances you use so the planner can calculate your household load.</p>
     </div>
-    <a class="button" href="{{ url_for('appliance_new') }}">Add appliance</a>
-  </div>
+    <div class="page-hero-actions">
+      <a class="button" href="{{ url_for('appliance_new') }}">{{ icon("plus") }} Add appliance</a>
+    </div>
+  </header>
 
   {% if appliances %}  {# the user has at least one appliance #}
     {% if summary %}  {# live totals from sizing.load_summary #}
-      <p class="totals" role="status">
-        Daily use <strong>{{ summary.e_day }} kWh</strong> ·
-        night use <strong>{{ summary.e_night }} kWh</strong> ·
-        peak <strong>{{ summary.peak_kw }} kW</strong>
-      </p>
+      <dl class="stat-row" role="status">
+        <div class="stat"><span class="stat-icon">{{ icon("sun") }}</span><dt>Daily use</dt><dd>{{ summary.e_day }} <small>kWh</small></dd></div>
+        <div class="stat"><span class="stat-icon stat-icon-night">{{ icon("moon") }}</span><dt>Night use</dt><dd>{{ summary.e_night }} <small>kWh</small></dd></div>
+        <div class="stat"><span class="stat-icon stat-icon-bolt">{{ icon("bolt") }}</span><dt>Peak (all on)</dt><dd>{{ summary.peak_kw }} <small>kW</small></dd></div>
+      </dl>
     {% endif %}
+
     <div class="card-grid">
       {% for appliance in appliances %}  {# one card per appliance #}
-        <article class="card">
-          <h2>{{ appliance.name }}</h2>  {# {{ }} escapes the name (no XSS) #}
-          <p>{{ appliance.power_w }} W × {{ appliance.quantity }}</p>
-          <p>{{ appliance.hours_day }} h by day · {{ appliance.hours_night }} h at night</p>
+        <article class="card item-card">
+          <div class="item-head">
+            <span class="item-icon">{{ icon("plug") }}</span>
+            <h2>{{ appliance.name }}</h2>  {# {{ }} escapes the name (no XSS) #}
+          </div>
+          <div class="town-meta">  {# the numbers as chips #}
+            <span>{{ appliance.power_w }} W × {{ appliance.quantity }}</span>
+            <span>{{ icon("sun", "icon icon-sm") }} {{ appliance.hours_day }} h day</span>
+            <span>{{ icon("moon", "icon icon-sm") }} {{ appliance.hours_night }} h night</span>
+          </div>
           <div class="card-actions">
-            <a href="{{ url_for('appliance_edit', appliance_id=appliance.id) }}">Edit <span class="visually-hidden">{{ appliance.name }}</span></a>
+            <a href="{{ url_for('appliance_edit', appliance_id=appliance.id) }}">{{ icon("edit", "icon icon-sm") }} Edit <span class="visually-hidden">{{ appliance.name }}</span></a>
             <form method="post" action="{{ url_for('appliance_delete', appliance_id=appliance.id) }}">  {# POST: deleting changes data #}
               {% include "_csrf.html" %}
-              <button class="button button-danger" type="submit">Delete <span class="visually-hidden">{{ appliance.name }}</span></button>
+              <button class="button button-danger" type="submit">{{ icon("trash", "icon icon-sm") }} Delete <span class="visually-hidden">{{ appliance.name }}</span></button>
             </form>
           </div>
         </article>
       {% endfor %}
     </div>
-    <p><a class="button" href="{{ url_for('planner') }}">Next: plan my solar system</a></p>
+
+    <section class="cta-banner" aria-labelledby="next-title">  {# the next step, as a banner #}
+      <span class="page-hero-icon">{{ icon("calc") }}</span>
+      <div>
+        <h2 id="next-title">Ready to size your system?</h2>
+        <p>We use these appliances to suggest panels, an inverter and a battery, sized for winter.</p>
+      </div>
+      <a class="button button-sun" href="{{ url_for('planner') }}">Next: plan my solar system {{ icon("arrow") }}</a>
+    </section>
   {% else %}  {# empty state #}
     <section class="empty-state">
+      <span class="empty-icon">{{ icon("plug") }}</span>
       <h2>No appliances yet</h2>
       <p>Start from a typical Lebanese house and edit it, or add your appliances one by one.</p>
       <div class="card-actions">

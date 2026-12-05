@@ -1,9 +1,16 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}{% if appliance %}Edit appliance{% else %}Add appliance{% endif %}{% endblock %}
 {% block content %}
 <div class="page narrow-page">
-  <h1>{% if appliance %}Edit {{ appliance.name }}{% else %}Add an appliance{% endif %}</h1>
-  <p>Enter the power written on the label and how long you use it on a normal day.</p>
+  <header class="page-hero">
+    <span class="page-hero-icon">{{ icon("edit" if appliance else "plus") }}</span>
+    <div class="page-hero-text">
+      <p class="dash-eyebrow"><a href="{{ url_for('appliances') }}">My appliances</a></p>  {# a way back #}
+      <h1>{% if appliance %}Edit {{ appliance.name }}{% else %}Add an appliance{% endif %}</h1>
+      <p>Enter the power written on the label and how long you use it on a normal day.</p>
+    </div>
+  </header>
 
   {% if errors.form %}<p class="error" role="alert">{{ errors.form }}</p>{% endif %}  {# e.g. the 50-appliance limit #}
 
@@ -13,22 +20,31 @@
   {%- endmacro %}
 
   {# One labelled input with its error message linked by aria-describedby (screen readers read it) #}
-  {% macro field(name, label, attrs, default='') -%}
-    <label for="{{ name }}">{{ label }}</label>
-    <input id="{{ name }}" name="{{ name }}" {{ attrs }} value="{{ value(name, default) }}"
-           {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
-    {% if errors[name] %}<span class="error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+  {% macro field(name, label, attrs, default='', wide=false, unit='') -%}
+    <div class="field{% if wide %} field-wide{% endif %}">
+      <label for="{{ name }}">{{ label }}</label>
+      <div class="input-unit">
+        <input id="{{ name }}" name="{{ name }}" {{ attrs }} value="{{ value(name, default) }}"
+               {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {% if unit %}<span aria-hidden="true">{{ unit }}</span>{% endif %}  {# the label already says the unit #}
+      </div>
+      {% if errors[name] %}<span class="error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+    </div>
   {%- endmacro %}
 
   <form class="form-card" method="post" novalidate>  {# novalidate: the server checks everything (we test our own messages) #}
     {% include "_csrf.html" %}
-    {{ field("name", "Appliance name", 'required maxlength="40"') }}
-    {{ field("power_w", "Power of one unit (W)", 'type="number" required min="1" max="10000" step="1"') }}
-    {{ field("quantity", "Quantity", 'type="number" required min="1" max="50" step="1"', 1) }}
-    {{ field("hours_day", "Hours used during the day", 'type="number" required min="0" max="24" step="0.5"', 0) }}
-    {{ field("hours_night", "Hours used at night", 'type="number" required min="0" max="24" step="0.5"', 0) }}
-    <button class="button" type="submit">Save appliance</button>
-    <a href="{{ url_for('appliances') }}">Cancel</a>
+    <div class="form-grid">  {# two columns on wide screens, one on phones #}
+      {{ field("name", "Appliance name", 'required maxlength="40" placeholder="e.g. Fridge"', wide=true) }}
+      {{ field("power_w", "Power of one unit (W)", 'type="number" required min="1" max="10000" step="1"', unit="W") }}
+      {{ field("quantity", "Quantity", 'type="number" required min="1" max="50" step="1"', 1, unit="×") }}
+      {{ field("hours_day", "Hours used during the day", 'type="number" required min="0" max="24" step="0.5"', 0, unit="h") }}
+      {{ field("hours_night", "Hours used at night", 'type="number" required min="0" max="24" step="0.5"', 0, unit="h") }}
+    </div>
+    <div class="form-actions">
+      <button class="button" type="submit">{{ icon("check") }} Save appliance</button>
+      <a class="button button-secondary" href="{{ url_for('appliances') }}">Cancel</a>
+    </div>
   </form>
 </div>
 {% endblock %}

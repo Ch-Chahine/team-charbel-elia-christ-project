@@ -161,6 +161,17 @@ def search():  # show the towns that match the search box
     return render_template("results.html", query=query, towns=towns, errors=errors, api_failed=api_failed)  # send everything to the page
 
 
+def nice_date(value):  # "2026-11-24" -> "Tue 24 Nov" for the dashboard
+    """Turn an API date into a short, friendly label; leave anything else as it is."""
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").strftime("%a %d %b")  # parse the text date, then format it
+    except (TypeError, ValueError):  # None or not a date -> no crash
+        return value  # show it unchanged
+
+
+app.jinja_env.filters["nice_date"] = nice_date  # templates can write {{ day.date | nice_date }}
+
+
 @app.route("/town/<int:place_id>")  # GET /town/273140; <int:...> makes Flask return 404 for /town/abc
 def town(place_id):  # show one town and its 3-day sunshine forecast
     data = api_client.get_town(place_id)  # town dict, {} (no such town) or None (API failed)
@@ -171,9 +182,10 @@ def town(place_id):  # show one town and its 3-day sunshine forecast
     hours = api_client.get_town_forecast(data["lat"], data["lon"])  # hourly sunshine, [] (invalid) or None (API failed)
     forecast = solar.daily_sunshine(hours) if hours else []  # one summary per day; [] if no hours
     example = example_system(data["lat"], data["lon"])  # 3 kW example: daily kWh, best day, best window (None if API failed)
+    winter_sun = api_client.get_winter_sun_hours(data["lat"], data["lon"])  # worst month's sun hours (cached 24 h; 2.5 fallback)
     return render_template("town.html", town=data, api_failed=False,  # show the town
         forecast=forecast, forecast_failed=hours is None,  # + forecast, or a "forecast unavailable" flag
-        example=example)  # + the 3 kW example system (None if the API failed)
+        example=example, winter_sun=winter_sun)  # + the 3 kW example system and the winter sun hours (a tile)
 
 # ===================================================================
 # AUTHENTICATION  --  YOU BUILD THIS (sign-up, log-in, log-out, sessions)

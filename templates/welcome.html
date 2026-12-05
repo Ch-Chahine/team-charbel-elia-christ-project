@@ -1,14 +1,24 @@
 {% extends "base.html" %}  {# same layout as every page #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}Welcome{% endblock %}  {# browser tab title #}
 {% block content %}
-<h1>Welcome to SolarSmart</h1>  {# page heading #}
-<form method="post" action="{{ url_for('welcome') }}" class="auth">  {# POST: the answer changes data #}
-  {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
-  <fieldset>  {# groups the question and its answers (accessibility) #}
-    <legend>Do you already have a solar system?</legend>  {# the question, read by screen readers with the buttons #}
-    <button type="submit" name="has_solar" value="yes">Yes, I have one</button>  {# sends has_solar=yes #}
-    <button type="submit" name="has_solar" value="no">No, help me plan one</button>  {# sends has_solar=no #}
-  </fieldset>
-</form>
-<p><a href="{{ url_for('home') }}">Skip for now</a></p>  {# answer later: the question comes back at the next log-in #}
+<div class="auth-page">  {# same two-panel card as log in / sign up #}
+  {% include "_auth_side.html" %}
+  <section class="auth-main" aria-labelledby="welcome-title">
+    <header class="auth-head">
+      <span class="page-hero-icon">{{ icon("sun") }}</span>
+      <h1 id="welcome-title">Welcome to SolarSmart</h1>  {# page heading #}
+      <p>One quick question so we show you the right things first.</p>
+    </header>
+    <form method="post" action="{{ url_for('welcome') }}" class="auth">  {# POST: the answer changes data #}
+      {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
+      <fieldset>  {# groups the question and its answers (accessibility) #}
+        <legend>Do you already have a solar system?</legend>  {# the question, read by screen readers with the buttons #}
+        <button type="submit" name="has_solar" value="yes">Yes, I have one</button>  {# sends has_solar=yes #}
+        <button type="submit" name="has_solar" value="no">No, help me plan one</button>  {# sends has_solar=no #}
+      </fieldset>
+    </form>
+    <p class="auth-switch"><a href="{{ url_for('home') }}">Skip for now</a></p>  {# answer later: the question comes back at the next log-in #}
+  </section>
+</div>
 {% endblock %}

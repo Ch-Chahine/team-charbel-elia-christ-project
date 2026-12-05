@@ -1,27 +1,43 @@
 {% extends "base.html" %}  {# shared layout #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}My solar systems{% endblock %}  {# browser tab title #}
 {% block content %}
 <div class="page">
-  <div class="page-heading">
-    <div>
+  <header class="page-hero">
+    <span class="page-hero-icon">{{ icon("panel") }}</span>
+    <div class="page-hero-text">
+      <p class="dash-eyebrow">Track production</p>
       <h1>My solar systems</h1>  {# page heading #}
-      <p>Your systems and where they are. Open one to see its details.</p>
+      <p>Your systems and where they are. Open one to see its forecast and production log.</p>
     </div>
-    <a class="button" href="{{ url_for('system_new') }}">Add a system</a>  {# explains how to pick a town #}
-  </div>
+    <div class="page-hero-actions">
+      <a class="button" href="{{ url_for('system_new') }}">{{ icon("plus") }} Add a system</a>  {# explains how to pick a town #}
+    </div>
+  </header>
 
   {% if systems %}  {# the user has at least one system #}
     <div class="card-grid">
       {% for system in systems %}  {# one card per system #}
-        <article class="card">  {# one self-contained item #}
-          <h2><a href="{{ url_for('system_detail', system_id=system.id) }}">{{ system.name }}</a></h2>  {# name, escaped by Jinja #}
-          <p>{{ towns[system.place_id] or "Town unavailable" }}</p>  {# town name from the API (None if it failed) #}
-          <p>{{ system.panel_kw }} kW · tilt {{ system.tilt }}° · direction {{ system.azimuth }}° · battery {{ system.battery_kwh }} kWh</p>
+        <article class="card item-card">  {# one self-contained item #}
+          <div class="item-head">
+            <span class="item-icon">{{ icon("panel") }}</span>
+            <div>
+              <h2><a href="{{ url_for('system_detail', system_id=system.id) }}">{{ system.name }}</a></h2>  {# name, escaped by Jinja #}
+              <p class="item-sub">{{ icon("map", "icon icon-sm") }} {{ towns[system.place_id] or "Town unavailable" }}</p>  {# town name from the API (None if it failed) #}
+            </div>
+          </div>
+          <div class="town-meta">  {# the settings as chips #}
+            <span>{{ system.panel_kw }} kW</span>
+            <span>Tilt {{ system.tilt }}°</span>
+            <span>Direction {{ system.azimuth }}°</span>
+            <span>{{ icon("battery", "icon icon-sm") }} {{ system.battery_kwh }} kWh</span>
+          </div>
           <div class="card-actions">
-            <a href="{{ url_for('system_edit', system_id=system.id) }}">Edit</a>  {# GET: just opens the form #}
+            <a href="{{ url_for('system_detail', system_id=system.id) }}" class="action-primary">Open {{ icon("arrow", "icon icon-sm") }}</a>
+            <a href="{{ url_for('system_edit', system_id=system.id) }}">{{ icon("edit", "icon icon-sm") }} Edit</a>  {# GET: just opens the form #}
             <form method="post" action="{{ url_for('system_delete', system_id=system.id) }}">  {# POST: deleting changes data #}
               {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
-              <button class="button button-danger" type="submit">Delete</button>
+              <button class="button button-danger" type="submit">{{ icon("trash", "icon icon-sm") }} Delete</button>
             </form>
           </div>
         </article>
@@ -29,9 +45,10 @@
     </div>
   {% else %}  {# no systems yet #}
     <section class="empty-state">
+      <span class="empty-icon">{{ icon("panel") }}</span>
       <h2>No systems yet</h2>
       <p>Search for the town where your panels are, then choose "Add a system in this town".</p>
-      <a class="button" href="{{ url_for('home') }}">Search for your town</a>
+      <a class="button" href="{{ url_for('home') }}">{{ icon("search") }} Search for your town</a>
     </section>
   {% endif %}
 </div>
