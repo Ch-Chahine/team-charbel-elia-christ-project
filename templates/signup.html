@@ -1,16 +1,26 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<h1>Create an account</h1>
-<form method="post" action="{{ url_for('signup') }}" novalidate class="auth">
-  {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
-  <label>Email <input type="email" name="email" value="{{ data.get('email','') }}" autocomplete="username"></label>
-  {% if errors.get('email') %}<span class="error">{{ errors['email'] }}</span>{% endif %}
-  <label>Password <input type="password" name="password" autocomplete="new-password"></label>
-  {% if errors.get('password') %}<span class="error">{{ errors['password'] }}</span>{% endif %}
-  <label>Confirm password <input type="password" name="confirm" autocomplete="new-password"></label>
-  {% if errors.get('confirm') %}<span class="error">{{ errors['confirm'] }}</span>{% endif %}
-  <button type="submit">Sign up</button>
-</form>
-<p>Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+<div class="auth-page">  {# two panels: reasons on the left, the form on the right #}
+  {% include "_auth_side.html" %}
+  <section class="auth-main" aria-labelledby="signup-title">
+    <header class="auth-head">
+      <span class="page-hero-icon">{{ icon("sun") }}</span>
+      <h1 id="signup-title">Create an account</h1>
+      <p>Free, and it takes less than a minute.</p>
+    </header>
+    <form method="post" action="{{ url_for('signup') }}" novalidate class="auth auth-signup">
+      {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
+      <label>Email <input type="email" name="email" value="{{ data.get('email','') }}" autocomplete="username"></label>
+      {% if errors.get('email') %}<span class="error">{{ errors['email'] }}</span>{% endif %}
+      <label>Password <input type="password" name="password" autocomplete="new-password"></label>
+      {% if errors.get('password') %}<span class="error">{{ errors['password'] }}</span>{% endif %}
+      <label>Confirm password <input type="password" name="confirm" autocomplete="new-password"></label>
+      {% if errors.get('confirm') %}<span class="error">{{ errors['confirm'] }}</span>{% endif %}
+      <button type="submit">Sign up</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+  </section>
+</div>
 {% endblock %}

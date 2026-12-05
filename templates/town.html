@@ -1,9 +1,14 @@
 {% extends "base.html" %}  {# shared layout: navbar, flash messages, footer #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}{{ town.name if town else "Town" }}{% endblock %}  {# tab title #}
 {% block content %}
 {% if api_failed %}  {# get_town returned None: Open-Meteo down or slow #}
-  <h1>Town</h1>
-  <p class="error" role="alert">The weather service is not responding right now. Please try again in a minute.</p>
+  <section class="state-card empty-state">
+    <span class="empty-icon">{{ icon("sun") }}</span>
+    <h1>Town</h1>
+    <p class="error" role="alert">The weather service is not responding right now. Please try again in a minute.</p>
+    <a class="button" href="{{ url_for('home') }}">Back to the search</a>
+  </section>
 {% else %}  {# we have the town #}
   {% set tomorrow = example.daily[1] if example and example.daily and example.daily | length > 1 else none %}  {# daily[0] = today, [1] = tomorrow #}
   {% set today_sun = forecast[0] if forecast else none %}  {# today's sunshine summary, if any #}
@@ -18,8 +23,8 @@
         <h1 id="town-title">{{ town.name }}</h1>  {# auto-escaped API text #}
         <p>Coordinates {{ town.lat }}, {{ town.lon }}{% if town.elevation is not none %} · {{ town.elevation | round | int }} m above sea level{% endif %}</p>
         <div class="dash-actions">
-          {% if current_user %}<a class="button" href="{{ url_for('system_new', place_id=town.id) }}">Add a system in this town</a>{% endif %}  {# logged in only #}
-          <a class="button button-secondary" href="{{ url_for('home') }}">New search</a>
+          {% if current_user %}<a class="button button-sun" href="{{ url_for('system_new', place_id=town.id) }}">{{ icon("plus", "icon icon-sm") }} Add a system in this town</a>{% endif %}  {# logged in only #}
+          <a class="button button-secondary" href="{{ url_for('home') }}">{{ icon("search", "icon icon-sm") }} New search</a>
         </div>
       </div>
       {% if tomorrow %}  {# only when we have tomorrow's estimate #}
@@ -33,15 +38,15 @@
 
     <dl class="tiles">  {# 4 summary tiles: label (dt) + value (dd) #}
       {% if example and example.best_day %}
-        <div class="tile"><dt>Best day</dt><dd>{{ example.best_day.date | nice_date }}<small>{{ example.best_day.kwh }} kWh with 3 kW</small></dd></div>  {# solar.best_day #}
+        <div class="tile"><dt>{{ icon("sun", "icon icon-sm") }} Best day</dt><dd>{{ example.best_day.date | nice_date }}<small>{{ example.best_day.kwh }} kWh with 3 kW</small></dd></div>  {# solar.best_day #}
       {% endif %}
       {% if window %}
-        <div class="tile"><dt>Next best time</dt><dd>{{ window.start }}–{{ window.end }}<small>{{ window.date | nice_date }} · {{ window.kwh }} kWh</small></dd></div>  {# solar.next_best_window #}
+        <div class="tile"><dt>{{ icon("bolt", "icon icon-sm") }} Next best time</dt><dd>{{ window.start }}–{{ window.end }}<small>{{ window.date | nice_date }} · {{ window.kwh }} kWh</small></dd></div>  {# solar.next_best_window #}
       {% endif %}
       {% if today_sun %}
-        <div class="tile"><dt>Sunshine today</dt><dd>{{ today_sun.kwh_m2 }} kWh/m²<small>sunniest hour {{ today_sun.peak_time }}</small></dd></div>  {# solar.daily_sunshine #}
+        <div class="tile"><dt>{{ icon("chart", "icon icon-sm") }} Sunshine today</dt><dd>{{ today_sun.kwh_m2 }} kWh/m²<small>sunniest hour {{ today_sun.peak_time }}</small></dd></div>  {# solar.daily_sunshine #}
       {% endif %}
-      <div class="tile"><dt>Winter sun hours</dt><dd>{{ winter_sun }} h<small>worst month, used for sizing</small></dd></div>  {# api_client.get_winter_sun_hours #}
+      <div class="tile"><dt>{{ icon("moon", "icon icon-sm") }} Winter sun hours</dt><dd>{{ winter_sun }} h<small>worst month, used for sizing</small></dd></div>  {# api_client.get_winter_sun_hours #}
     </dl>
 
     {% if window %}  {# the recommendation, in plain words #}

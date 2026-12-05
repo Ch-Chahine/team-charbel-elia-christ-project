@@ -1,0 +1,11 @@
+{# Left panel of the log-in / sign-up / welcome card (decoration + reasons to sign up). Needs the icon macro. #}
+{% from "_icons.html" import icon %}
+<aside class="auth-side" aria-label="What you get">
+  <h2>Solar made simple for Lebanon</h2>
+  <p>Free forecasts and sizing for every town, based on Open-Meteo data.</p>
+  <ul class="auth-benefits">
+    <li><span class="item-icon">{{ icon("sun") }}</span><span><strong>3-day sun forecast</strong>Sunny, normal or cloudy, and the best 4 hours for heavy appliances.</span></li>
+    <li><span class="item-icon">{{ icon("calc") }}</span><span><strong>Size your system</strong>Panels, inverter and battery for your house, sized for winter.</span></li>
+    <li><span class="item-icon">{{ icon("chart") }}</span><span><strong>Track production</strong>Log real readings and get told when your panels under-perform.</span></li>
+  </ul>
+</aside>

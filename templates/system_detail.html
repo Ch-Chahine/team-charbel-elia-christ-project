@@ -83,3 +83,11 @@
 
   <section class="state-card" aria-labelledby="danger-title">  {# deleting is kept apart from the rest #}
     <h2 id="danger-title">Delete this system</h2>
+    <p>This removes the system and its production log. It can't be undone.</p>  {# warn before deleting #}
+    <form method="post" action="{{ url_for('system_delete', system_id=system.id) }}">  {# POST, never GET, so a link can't delete #}
+      {% include "_csrf.html" %}  {# CSRF token, required since #24 #}
+      <button type="submit" class="button button-danger">Delete system</button>  {# red danger button #}
+    </form>
+  </section>
+</article>
+{% endblock %}

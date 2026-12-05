@@ -1,15 +1,25 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<h1>Log in</h1>
-{% if errors.get('form') %}<p class="error" role="alert">{{ errors['form'] }}</p>{% endif %}  {# the ONE generic message (wrong email or password) #}
-<form method="post" action="{{ url_for('login') }}" novalidate class="auth">
-  {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
-  <label>Email <input type="email" name="email" value="{{ data.get('email','') }}" autocomplete="username"></label>
-  {% if errors.get('email') %}<span class="error">{{ errors['email'] }}</span>{% endif %}
-  <label>Password <input type="password" name="password" autocomplete="current-password"></label>
-  {% if errors.get('password') %}<span class="error">{{ errors['password'] }}</span>{% endif %}
-  <button type="submit">Log in</button>
-</form>
-<p>No account? <a href="{{ url_for('signup') }}">Sign up</a>.</p>
+<div class="auth-page">  {# two panels: reasons on the left, the form on the right #}
+  {% include "_auth_side.html" %}
+  <section class="auth-main" aria-labelledby="login-title">
+    <header class="auth-head">
+      <span class="page-hero-icon">{{ icon("sun") }}</span>
+      <h1 id="login-title">Log in</h1>
+      <p>Welcome back. Your systems, plan and alerts are waiting.</p>
+    </header>
+    {% if errors.get('form') %}<p class="error" role="alert">{{ errors['form'] }}</p>{% endif %}  {# the ONE generic message (wrong email or password) #}
+    <form method="post" action="{{ url_for('login') }}" novalidate class="auth">
+      {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
+      <label>Email <input type="email" name="email" value="{{ data.get('email','') }}" autocomplete="username"></label>
+      {% if errors.get('email') %}<span class="error">{{ errors['email'] }}</span>{% endif %}
+      <label>Password <input type="password" name="password" autocomplete="current-password"></label>
+      {% if errors.get('password') %}<span class="error">{{ errors['password'] }}</span>{% endif %}
+      <button type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">No account? <a href="{{ url_for('signup') }}">Sign up</a>.</p>
+  </section>
+</div>
 {% endblock %}

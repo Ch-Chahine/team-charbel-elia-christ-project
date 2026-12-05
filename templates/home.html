@@ -1,52 +1,63 @@
 {% extends "base.html" %}  {# shared layout: navbar, flash messages, footer #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}SolarSmart Lebanon{% endblock %}  {# browser tab title #}
 {% block content %}
 <div class="dash">  {# same spacing as the town dashboard #}
   {% set town = {"region": "Mount Lebanon", "elevation": 0} %}{% include "_region_banner.html" %}  {# Christ's banner, coast scene (decoration) #}
 
-  <section class="home-hero" aria-labelledby="home-title">
-    <p class="dash-eyebrow">Solar forecasts for every town in Lebanon</p>  {# small line above the headline #}
-    <h1 id="home-title">How much sun will your town get?</h1>  {# the page's only h1 #}
-    <p class="lead">See the 3-day sunshine, what a solar system would produce, and the best hours to run heavy appliances.</p>
+  <div class="home-top">  {# headline + search on the left, "how it works" on the right #}
+    <section class="home-hero" aria-labelledby="home-title">
+      <p class="dash-eyebrow">Solar forecasts for every town in Lebanon</p>  {# small line above the headline #}
+      <h1 id="home-title">How much sun will your town get?</h1>  {# the page's only h1 #}
+      <p class="lead">See the 3-day sunshine, what a solar system would produce, and the best hours to run heavy appliances.</p>
 
-    <div class="search-card">  {# the search, in a white card #}
-      <label for="q">Town name</label>  {# real label linked to the input (Week 12) #}
-      <form class="search" action="{{ url_for('search') }}" method="get" role="search">  {# GET /search?q=... #}
-        <input type="text" id="q" name="q" placeholder="e.g. Jounieh"
-               minlength="2" maxlength="60" required aria-describedby="q-hint">  {# browser hints only; the server validates #}
-        <button type="submit">Search</button>  {# real button; Enter also submits #}
-      </form>
-      <p class="hint" id="q-hint">At least 2 letters. Use letters, spaces, hyphens and apostrophes.</p>  {# explains the rules #}
-    </div>
+      <div class="search-card">  {# the search, in a white card #}
+        <label for="q">Town name</label>  {# real label linked to the input (Week 12) #}
+        <form class="search" action="{{ url_for('search') }}" method="get" role="search">  {# GET /search?q=... #}
+          <input type="text" id="q" name="q" placeholder="e.g. Jounieh"
+                 minlength="2" maxlength="60" required aria-describedby="q-hint">  {# browser hints only; the server validates #}
+          <button type="submit">{{ icon("search") }} Search</button>  {# real button; Enter also submits #}
+        </form>
+        <p class="hint" id="q-hint">At least 2 letters. Use letters, spaces, hyphens and apostrophes.</p>  {# explains the rules #}
+      </div>
 
-    <ul class="quick-towns" aria-label="Popular towns">  {# one-click searches #}
-      <li class="hint">Try:</li>
-      <li><a href="{{ url_for('search', q='Jounieh') }}">Jounieh</a></li>
-      <li><a href="{{ url_for('search', q='Beirut') }}">Beirut</a></li>
-      <li><a href="{{ url_for('search', q='Zahle') }}">Zahle</a></li>
-      <li><a href="{{ url_for('search', q='Tripoli') }}">Tripoli</a></li>
-      <li><a href="{{ url_for('search', q='Byblos') }}">Byblos</a></li>
-    </ul>
-  </section>
+      <ul class="quick-towns" aria-label="Popular towns">  {# one-click searches #}
+        <li class="hint">Try:</li>
+        {% for name in ["Jounieh", "Beirut", "Zahle", "Tripoli", "Byblos"] %}
+          <li><a href="{{ url_for('search', q=name) }}">{{ icon("map", "icon icon-sm") }} {{ name }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <aside class="home-steps" aria-labelledby="steps-title">  {# the site in 3 steps, on a dark card #}
+      <h2 id="steps-title">How it works</h2>
+      <ol>
+        <li><span class="step-number">1</span><span><strong>Search your town</strong>Any town or village in Lebanon.</span></li>
+        <li><span class="step-number">2</span><span><strong>See the sun</strong>3-day forecast and what 3 kW of panels would make.</span></li>
+        <li><span class="step-number">3</span><span><strong>Plan and track</strong>Size your system, then log what it really produces.</span></li>
+      </ol>
+      {% if not current_user %}<a class="button button-sun" href="{{ url_for('signup') }}">Create a free account</a>{% endif %}
+    </aside>
+  </div>
 
   <section class="features" aria-label="What you can do">  {# the site in 3 cards #}
     <article class="feature">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>  {# sun icon #}
+      <span class="item-icon">{{ icon("sun") }}</span>
       <h2>Sun forecast</h2>
       <p>3-day sunshine for any town, with sunny, normal or cloudy days and the best 4 hours for your appliances.</p>
-      <a href="#q">Search a town</a>  {# jumps to the search box #}
+      <a class="feature-link" href="#q">Search a town {{ icon("arrow", "icon icon-sm") }}</a>  {# jumps to the search box #}
     </article>
     <article class="feature">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#2e74b5" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M8 20h8M12 16v4"/></svg>  {# panel icon #}
+      <span class="item-icon">{{ icon("calc") }}</span>
       <h2>Plan a system</h2>
       <p>List your appliances and get the panels, inverter and battery your house needs, sized for winter.</p>
-      <a href="{{ url_for('planner') }}">Open the planner</a>  {# log-in required #}
+      <a class="feature-link" href="{{ url_for('planner') }}">Open the planner {{ icon("arrow", "icon icon-sm") }}</a>  {# log-in required #}
     </article>
     <article class="feature">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>  {# chart icon #}
+      <span class="item-icon">{{ icon("chart") }}</span>
       <h2>Track production</h2>
       <p>Save your system, see its daily forecast, log real readings and get told when it underperforms.</p>
-      <a href="{{ url_for('systems') }}">My systems</a>  {# log-in required #}
+      <a class="feature-link" href="{{ url_for('systems') }}">My systems {{ icon("arrow", "icon icon-sm") }}</a>  {# log-in required #}
     </article>
   </section>
 </div>

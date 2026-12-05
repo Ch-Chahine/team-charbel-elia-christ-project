@@ -1,17 +1,43 @@
 {% extends "base.html" %}  {# shared layout #}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}{% if system %}Edit system{% else %}Add a system{% endif %}{% endblock %}  {# one template for add + edit #}
 {% block content %}
 <div class="page narrow-page">
-  <h1>{% if system %}Edit "{{ system.name }}"{% else %}Add a solar system{% endif %}</h1>
+  <header class="page-hero">
+    <span class="page-hero-icon">{{ icon("edit" if system else "panel") }}</span>
+    <div class="page-hero-text">
+      <p class="dash-eyebrow"><a href="{{ url_for('systems') }}">My solar systems</a></p>  {# a way back #}
+      <h1>{% if system %}Edit "{{ system.name }}"{% else %}Add a solar system{% endif %}</h1>
+      {% if system or town %}
+        <p>{{ icon("map", "icon icon-sm") }} Town: <strong>{{ town.name if town else "Town unavailable" }}</strong>{% if system %} (the town can't be changed){% endif %}</p>
+      {% else %}
+        <p>Two quick steps: find your town, then add the system from its page.</p>
+      {% endif %}
+    </div>
+  </header>
 
   {% if not system and not town %}  {# step 1 (add only): no valid town chosen yet #}
-    <p>First find the town where your panels are installed:</p>
-    <ol>
-      <li><a href="{{ url_for('home') }}">Search for your town</a>.</li>
-      <li>Open the town's page and choose <strong>"Add a system in this town"</strong>.</li>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-number" aria-hidden="true">1</span>
+        <div class="step-body">
+          <h2>Find the town where your panels are installed</h2>
+          <form class="search" action="{{ url_for('search') }}" method="get" role="search">  {# same search as the home page #}
+            <label for="q" class="visually-hidden">Town name</label>
+            <input type="text" id="q" name="q" placeholder="e.g. Jounieh" minlength="2" maxlength="60" required>
+            <button type="submit">{{ icon("search") }} Search</button>
+          </form>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-number" aria-hidden="true">2</span>
+        <div class="step-body">
+          <h2>Open the town's page</h2>
+          <p>Choose <strong>"Add a system in this town"</strong>. The form opens with the town already filled in.</p>
+        </div>
+      </li>
     </ol>
   {% else %}  {# step 2: show the form #}
-    <p>Town: <strong>{{ town.name if town else "Town unavailable" }}</strong>{% if system %} (the town can't be changed){% endif %}</p>
     {% if errors.get('form') %}<p class="error" role="alert">{{ errors['form'] }}</p>{% endif %}  {# e.g. the 10-system limit #}
     {% set data = form_data or {} %}  {# values typed before an error (empty on first load) #}
 
@@ -19,28 +45,42 @@
       {% include "_csrf.html" %}  {# hidden csrf_token field (CSRFProtect in app.py) #}
       {% if not system %}<input type="hidden" name="place_id" value="{{ town.id }}">{% endif %}  {# re-checked on the server with get_town() #}
 
-      <label for="name">Name</label>
-      <input id="name" name="name" maxlength="40" value="{{ data.get('name', system.name if system else 'My system') }}">
-      {% if errors.get('name') %}<span class="error">{{ errors['name'] }}</span>{% endif %}
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="name">Name</label>
+          <input id="name" name="name" maxlength="40" value="{{ data.get('name', system.name if system else 'My system') }}">
+          {% if errors.get('name') %}<span class="error">{{ errors['name'] }}</span>{% endif %}
+        </div>
 
-      <label for="panel_kw">Panel power (kW)</label>
-      <input id="panel_kw" name="panel_kw" type="number" min="0.1" max="50" step="0.01" value="{{ data.get('panel_kw', system.panel_kw if system else '') }}">
-      {% if errors.get('panel_kw') %}<span class="error">{{ errors['panel_kw'] }}</span>{% endif %}
+        <div class="field">
+          <label for="panel_kw">Panel power (kW)</label>
+          <input id="panel_kw" name="panel_kw" type="number" min="0.1" max="50" step="0.01" value="{{ data.get('panel_kw', system.panel_kw if system else '') }}">
+          {% if errors.get('panel_kw') %}<span class="error">{{ errors['panel_kw'] }}</span>{% endif %}
+        </div>
 
-      <label for="tilt">Tilt (degrees: 0 = flat, 90 = vertical)</label>
-      <input id="tilt" name="tilt" type="number" min="0" max="90" step="any" value="{{ data.get('tilt', system.tilt if system else 30) }}">
-      {% if errors.get('tilt') %}<span class="error">{{ errors['tilt'] }}</span>{% endif %}
+        <div class="field">
+          <label for="battery_kwh">Battery capacity (kWh, 0 = no battery)</label>
+          <input id="battery_kwh" name="battery_kwh" type="number" min="0" max="100" step="any" value="{{ data.get('battery_kwh', system.battery_kwh if system else 0) }}">
+          {% if errors.get('battery_kwh') %}<span class="error">{{ errors['battery_kwh'] }}</span>{% endif %}
+        </div>
 
-      <label for="azimuth">Direction (degrees: 0 = south, -90 = east, 90 = west)</label>
-      <input id="azimuth" name="azimuth" type="number" min="-180" max="180" step="any" value="{{ data.get('azimuth', system.azimuth if system else 0) }}">
-      {% if errors.get('azimuth') %}<span class="error">{{ errors['azimuth'] }}</span>{% endif %}
+        <div class="field">
+          <label for="tilt">Tilt (degrees: 0 = flat, 90 = vertical)</label>
+          <input id="tilt" name="tilt" type="number" min="0" max="90" step="any" value="{{ data.get('tilt', system.tilt if system else 30) }}">
+          {% if errors.get('tilt') %}<span class="error">{{ errors['tilt'] }}</span>{% endif %}
+        </div>
 
-      <label for="battery_kwh">Battery capacity (kWh, 0 = no battery)</label>
-      <input id="battery_kwh" name="battery_kwh" type="number" min="0" max="100" step="any" value="{{ data.get('battery_kwh', system.battery_kwh if system else 0) }}">
-      {% if errors.get('battery_kwh') %}<span class="error">{{ errors['battery_kwh'] }}</span>{% endif %}
+        <div class="field">
+          <label for="azimuth">Direction (degrees: 0 = south, -90 = east, 90 = west)</label>
+          <input id="azimuth" name="azimuth" type="number" min="-180" max="180" step="any" value="{{ data.get('azimuth', system.azimuth if system else 0) }}">
+          {% if errors.get('azimuth') %}<span class="error">{{ errors['azimuth'] }}</span>{% endif %}
+        </div>
+      </div>
 
-      <button class="button" type="submit">Save system</button>
-      <a href="{{ url_for('systems') }}">Cancel</a>
+      <div class="form-actions">
+        <button class="button" type="submit">{{ icon("check") }} Save system</button>
+        <a class="button button-secondary" href="{{ url_for('systems') }}">Cancel</a>
+      </div>
     </form>
   {% endif %}
 </div>

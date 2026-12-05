@@ -9,40 +9,56 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☀</text></svg>">  {# Christ: sun favicon, no extra file, no 404 #}
 
+  <script>document.documentElement.classList.add("js");</script>  {# before the page draws: the phone menu starts folded, no flash #}
   {% block extra_css %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>  {# Christ: keyboard users jump over the menu (first Tab on every page) #}
 
+  {% from "_icons.html" import icon %}  {# line icons for the menu #}
   {# Christ: one menu link; aria-current="page" tells screen readers (and the CSS) which page is open #}
-  {% macro nav_link(endpoint, label, css_class="") -%}
-    <a href="{{ url_for(endpoint) }}"{% if css_class %} class="{{ css_class }}"{% endif %}{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% macro nav_link(endpoint, label, icon_name) -%}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ icon(icon_name) }}<span>{{ label }}</span></a>
   {%- endmacro %}
 
-  <header class="nav">
-    <a class="brand" href="{{ url_for('home') }}">SolarSmart Lebanon</a>
+  <header class="nav" id="site-nav">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="SolarSmart Lebanon, home">
+      <span class="brand-mark" aria-hidden="true">{{ icon("sun") }}</span>  {# drawn sun logo #}
+      <span class="brand-text" aria-hidden="true"><span class="brand-name">SolarSmart</span><span class="brand-sub">Lebanon</span></span>
+    </a>
 
-    <nav aria-label="Main">  {# names the menu for screen readers #}
-      {{ nav_link('home', 'Home') }}
+    <button class="nav-toggle{% if not current_user %} nav-toggle-off{% endif %}" type="button" aria-expanded="false" aria-controls="main-menu">  {# small screens only (see style.css) #}
+      <span class="nav-toggle-icon" aria-hidden="true"></span> Menu
+    </button>
 
-      {% if current_user %}
-        {{ nav_link('appliances', 'My Appliances') }}
-        {{ nav_link('planner', 'Planner') }}
-        {{ nav_link('systems', 'My Systems') }}
-        <a href="{{ url_for('notifications') }}"{% if request.endpoint == 'notifications' %} aria-current="page"{% endif %}
-           {% if unread_count %}aria-label="Notifications, {{ unread_count }} unread"{% endif %}>  {# screen readers hear the count #}
-          <span aria-hidden="true">🔔</span> Notifications{% if unread_count %} <span class="badge nav-badge">{{ unread_count if unread_count < 100 else "99+" }}</span>{% endif %}
-        </a>  {# Elia: the bell; the count comes from inject_globals in app.py #}
-
-        {{ nav_link('profile', current_user.email, 'who') }}  {# Christ: profile + preferences #}
-        <form method="post" action="{{ url_for('logout') }}" class="logout-form">  {# POST, not a link (Week 9) #}
-          {% include "_csrf.html" %}  {# filled in automatically once CSRFProtect is on #}
-          <button type="submit">Log out</button>
-        </form>
-      {% else %}
-        {{ nav_link('login', 'Log in') }}
-        {{ nav_link('signup', 'Sign up') }}
+    <nav aria-label="Main" id="main-menu">  {# names the menu for screen readers #}
+      {% if current_user %}  {# logged out: only Home exists, and the logo already goes home #}
+        <div class="nav-links">  {# the page links, in one rounded track #}
+          {{ nav_link('home', 'Home', 'home') }}
+          {{ nav_link('appliances', 'Appliances', 'plug') }}
+          {{ nav_link('planner', 'Planner', 'calc') }}
+          {{ nav_link('systems', 'My Systems', 'panel') }}
+        </div>
       {% endif %}
+
+      <div class="nav-account">  {# who is logged in, on the right #}
+        {% if current_user %}
+          <a href="{{ url_for('notifications') }}" class="nav-bell"{% if request.endpoint == 'notifications' %} aria-current="page"{% endif %}>  {# Elia: the bell; the count comes from inject_globals in app.py #}
+            {{ icon("bell") }}<span class="nav-bell-text">Notifications</span>
+            {% if unread_count %}<span class="badge nav-badge"><span class="visually-hidden">, </span>{{ unread_count if unread_count < 100 else "99+" }}<span class="visually-hidden"> unread</span></span>{% endif %}
+          </a>
+          <a href="{{ url_for('profile') }}" class="who" title="{{ current_user.email }}"{% if request.endpoint == 'profile' %} aria-current="page"{% endif %}>  {# Christ: profile + preferences #}
+            <span class="avatar" aria-hidden="true">{{ current_user.email[:1] | upper }}</span><span class="who-email"><span class="visually-hidden">My profile: </span>{{ current_user.email }}</span>
+          </a>
+          <form method="post" action="{{ url_for('logout') }}" class="logout-form">  {# POST, not a link (Week 9) #}
+            {% include "_csrf.html" %}  {# filled in automatically once CSRFProtect is on #}
+            <button type="submit">{{ icon("logout") }}<span>Log out</span></button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-login"{% if request.endpoint == 'login' %} aria-current="page"{% endif %}>Log in</a>
+          <a href="{{ url_for('signup') }}" class="nav-cta"{% if request.endpoint == 'signup' %} aria-current="page"{% endif %}>Sign up free</a>  {# the orange call-to-action #}
+        {% endif %}
+      </div>
     </nav>
   </header>
 
@@ -64,6 +80,56 @@
    <footer class="container site-footer">  {# same centered width as <main> #}
     <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).</p>  {# attribution required by Open-Meteo's free API licence #}
   </footer>
+  <button class="to-top" type="button" id="to-top" aria-label="Back to top">  {# appears after scrolling down (see the script below) #}
+    <svg class="to-top-ring" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+      <circle class="ring-bg" cx="26" cy="26" r="24"/>
+      <circle class="ring-progress" cx="26" cy="26" r="24" pathLength="100"/>  {# fills as you scroll #}
+    </svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <script>
+  // Back to top: show the button once the visitor has scrolled down; the ring shows how far down they are.
+  (function () {
+    var button = document.getElementById("to-top");
+    var ring = button.querySelector(".ring-progress");
+    var ticking = false;
+    function update() {
+      var scrolled = window.scrollY;
+      var total = document.documentElement.scrollHeight - window.innerHeight;  // how far the page can scroll
+      button.classList.toggle("is-visible", scrolled > Math.min(400, total * 0.5));  // after 400 px (or half of a short page)
+      ring.style.strokeDashoffset = total > 0 ? 100 - Math.min(100, (scrolled / total) * 100) : 100;
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {  // at most one update per frame
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener("resize", update);
+    button.addEventListener("click", function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;  // no animation if the visitor asked for less motion
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      document.getElementById("main").focus({ preventScroll: true });  // keyboard users continue from the top of the page
+    });
+    update();
+  })();
+
+  // Phone menu: the "Menu" button opens/closes the links. Without JS the links simply stay visible.
+  (function () {
+    var nav = document.getElementById("site-nav");
+    var toggle = nav.querySelector(".nav-toggle");
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");  // screen readers hear open/closed
+    });
+    document.addEventListener("keydown", function (event) {  // Escape closes it
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  })();
+  </script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -1,19 +1,27 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}  {# line icons #}
 {% block title %}My profile{% endblock %}
 {% block content %}
 <div class="page narrow-page">
-  <h1>My profile</h1>
-  <p>{{ user.email }}</p>
+  <header class="page-hero">
+    <span class="page-hero-icon page-hero-avatar" aria-hidden="true">{{ user.email[:1] | upper }}</span>  {# the same initial as in the menu #}
+    <div class="page-hero-text">
+      <p class="dash-eyebrow">My account</p>
+      <h1>My profile</h1>
+      <p>{{ user.email }}</p>
+    </div>
+  </header>
 
   <dl class="summary">  {# each number links to its page #}
-    <div><dt>Solar systems</dt><dd><a href="{{ url_for('systems') }}">{{ counts.systems }}</a></dd></div>
-    <div><dt>Appliances</dt><dd><a href="{{ url_for('appliances') }}">{{ counts.appliances }}</a></dd></div>
-    <div><dt>Unread notifications</dt><dd><a href="{{ url_for('notifications') }}">{{ counts.unread }}</a></dd></div>
-    <div><dt>Solar plan</dt><dd>{% if has_plan %}<a href="{{ url_for('planner_result') }}">See my plan</a>{% else %}<a href="{{ url_for('planner') }}">Not yet</a>{% endif %}</dd></div>
+    <div><dt>{{ icon("panel", "icon icon-sm") }} Solar systems</dt><dd><a href="{{ url_for('systems') }}">{{ counts.systems }}</a></dd></div>
+    <div><dt>{{ icon("plug", "icon icon-sm") }} Appliances</dt><dd><a href="{{ url_for('appliances') }}">{{ counts.appliances }}</a></dd></div>
+    <div><dt>{{ icon("bell", "icon icon-sm") }} Unread notifications</dt><dd><a href="{{ url_for('notifications') }}">{{ counts.unread }}</a></dd></div>
+    <div><dt>{{ icon("calc", "icon icon-sm") }} Solar plan</dt><dd>{% if has_plan %}<a href="{{ url_for('planner_result') }}">See my plan</a>{% else %}<a href="{{ url_for('planner') }}">Not yet</a>{% endif %}</dd></div>
   </dl>
 
   <form class="form-card" method="post">
     {% include "_csrf.html" %}
+    <h2>Preferences</h2>
     <fieldset>  {# fieldset + legend: screen readers read the question with each choice #}
       <legend>Do you already have a solar system?</legend>
       <label class="choice"><input type="radio" name="has_solar" value="yes" {% if user.has_solar %}checked{% endif %}> Yes, I have one</label>
@@ -26,7 +34,9 @@
       <label class="choice"><input type="checkbox" name="notify_performance" {% if user.notify_performance %}checked{% endif %}>
         Performance: panels under-performing, reminders to log production</label>
     </fieldset>
-    <button class="button" type="submit">Save preferences</button>
+    <div class="form-actions">
+      <button class="button" type="submit">{{ icon("check") }} Save preferences</button>
+    </div>
   </form>
 </div>
 {% endblock %}
