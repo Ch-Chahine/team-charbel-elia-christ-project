@@ -302,3 +302,26 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 .feature h2 { margin:0; font-size:1.25rem; color:var(--ink); }
 .feature p { margin:0; color:#3d4b5e; }
 .feature a { font-weight:600; margin-top:auto; }  /* the link sits at the bottom of each card */
+
+
+/* ---------- Dashboard: search results (Charbel) ---------- */
+.results-head { display:flex; flex-direction:column; gap:.4rem; }  /* eyebrow + title + count */
+.results-head h1 { margin:0; font-size:clamp(1.8rem, 4.5vw, 2.6rem); color:var(--ink); }
+.results-count { margin:0; color:var(--muted); }
+
+.town-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap:1rem; margin:0; padding:0; list-style:none; }  /* grid of results, 1 column on phones */
+.town-card { position:relative; background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.2rem 1.3rem; display:flex; flex-direction:column; gap:.35rem; transition:border-color .15s, box-shadow .15s; }  /* position:relative = the link can cover the card */
+.town-card:hover, .town-card:focus-within { border-color:var(--sun); box-shadow:0 4px 14px rgba(15,36,64,.08); }  /* highlight on hover AND keyboard focus */
+.town-card h2 { margin:0; font-size:1.35rem; }
+.town-card h2 a { color:var(--ink); text-decoration:none; }
+.town-card h2 a::after { content:""; position:absolute; inset:0; border-radius:1.25rem; }  /* the link's click area stretches over the whole card */
+.town-card h2 a:focus-visible { outline:none; }  /* the card shows the focus instead (see focus-within) */
+.town-card:focus-within { outline:3px solid var(--blue); outline-offset:2px; }  /* visible keyboard focus ring */
+.town-card p { margin:0; color:#3d4b5e; }
+.town-meta { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }  /* small chips: elevation, coordinates */
+.town-meta span { font-size:.85rem; background:#eef2f7; color:#334155; padding:.15rem .6rem; border-radius:999px; }
+.town-arrow { position:absolute; top:1.1rem; right:1.2rem; width:1.4rem; height:1.4rem; color:var(--muted); }  /* arrow icon, top right */
+
+.state-card { background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.4rem; display:flex; flex-direction:column; gap:.6rem; }  /* empty / error message card */
+.state-card h2 { margin:0; font-size:1.3rem; color:var(--ink); }
+.state-card p { margin:0; }
