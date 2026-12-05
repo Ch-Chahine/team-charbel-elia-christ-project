@@ -1,5 +1,5 @@
 """
-<YOUR PROJECT NAME> -- a Flask web app (team project starter).
+SolarSmart Lebanon -- a Flask web app: solar forecasts, sizing and tracking for homes in Lebanon.
 
 Content comes from an external API (see api_client.py). The only data stored
 is user accounts and their own data: systems, appliances... (see models.py). Authentication is
