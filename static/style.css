@@ -254,7 +254,7 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 .dash-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }  /* the buttons row */
 
 .dash-card { flex:1 1 18rem; background:var(--ink); color:#fff; border-radius:1.25rem; padding:1.5rem; display:flex; flex-direction:column; gap:.6rem; }  /* dark "Tomorrow" card */
-.dash-card .big { margin:0; font-size:2.8rem; font-weight:700; line-height:1; }  /* the kWh number */
+.dash-card .big { margin:0; font-size:2.8rem; font-weight:700; line-height:1; color:#fff; }  /* the kWh number, white on dark */
 .dash-card .big small { font-size:1.1rem; font-weight:500; }
 .dash-card p { margin:0; color:#c7d2e3; }  /* light text on dark: 9:1 contrast */
 
