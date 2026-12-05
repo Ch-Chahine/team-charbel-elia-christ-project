@@ -325,3 +325,4 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 .state-card { background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.4rem; display:flex; flex-direction:column; gap:.6rem; }  /* empty / error message card */
 .state-card h2 { margin:0; font-size:1.3rem; color:var(--ink); }
 .state-card p { margin:0; }
+.search-card input, .search-card button { font-family:inherit; }  /* form fields use the site's font, not the browser default */

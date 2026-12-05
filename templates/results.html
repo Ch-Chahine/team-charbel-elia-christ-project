@@ -1,24 +1,58 @@
-{% extends "base.html" %}  {# use the shared layout (header, nav, flash messages) #}
-{% block title %}Towns{% endblock %}  {# browser tab title #}
-{% block content %}  {# this page's own content goes here #}
-<h1>Towns{% if query %} matching "{{ query }}"{% endif %}</h1>  {# {{ }} auto-escapes, so HTML typed by a user shows as plain text #}
+{% extends "base.html" %}  {# shared layout: navbar, flash messages, footer #}
+{% block title %}Towns{% if query %} matching {{ query }}{% endif %}{% endblock %}  {# tab title #}
+{% block content %}
+<div class="dash">  {# same spacing as the other dashboard pages #}
+  <header class="results-head">
+    <p class="dash-eyebrow">Search results</p>
+    <h1>Towns{% if query %} matching "{{ query }}"{% endif %}</h1>  {# {{ }} escapes, so typed HTML shows as text #}
+    {% if towns %}<p class="results-count" role="status">{{ towns | length }} town{{ "s" if towns | length != 1 }} found in Lebanon</p>{% endif %}  {# announced to screen readers #}
+  </header>
 
-{% if errors.q %}  {# 1. invalid input (from validate_search) #}
-  <p class="error" role="alert">{{ errors.q }}</p>  {# role="alert": screen readers announce it (Week 12) #}
-{% elif api_failed %}  {# 2. Open-Meteo down or slow (search_towns returned None) #}
-  <p class="error" role="alert">The weather service is not responding right now. Please try again in a minute.</p>
-{% elif towns %}  {# 3. towns found #}
-  <div class="cards">  {# grid of cards (styled in static/style.css) #}
-    {% for town in towns %}  {# one card per town #}
-      <article class="card">  {# semantic element for one self-contained item #}
-        <h2><a href="{{ url_for('town', place_id=town.id) }}">{{ town.name }}</a></h2>  {# link to /town/<id> #}
-                <p>{{ town.region or "Lebanon" }}{% if town.district %}, {{ town.district }}{% endif %}</p>  {# "Lebanon" if the API has no region #}
-      </article>
-    {% endfor %}
+  <div class="search-card">  {# search again without going back #}
+    <label for="q">Search another town</label>
+    <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+      <input type="text" id="q" name="q" value="{{ query or '' }}" placeholder="e.g. Jounieh"
+             minlength="2" maxlength="60" required aria-describedby="q-hint">  {# pre-filled with the last search #}
+      <button type="submit">Search</button>
+    </form>
+    <p class="hint" id="q-hint">At least 2 letters. Use letters, spaces, hyphens and apostrophes.</p>
   </div>
-{% else %}  {# 4. valid search, but no match ([]) #}
-  <p class="error" role="status">No town in Lebanon matches "{{ query }}". Check the spelling and try again.</p>
-{% endif %}
 
-<p><a href="{{ url_for('home') }}">New search</a></p>  {# link back to the search box #}
+  {% if errors.q %}  {# 1. invalid input (validate_search) #}
+    <section class="state-card">
+      <h2>Check the town name</h2>
+      <p class="error" role="alert">{{ errors.q }}</p>
+    </section>
+  {% elif api_failed %}  {# 2. Open-Meteo down or slow (search_towns returned None) #}
+    <section class="state-card">
+      <h2>The weather service is busy</h2>
+      <p class="error" role="alert">It is not responding right now. Please try again in a minute.</p>
+    </section>
+  {% elif towns %}  {# 3. towns found #}
+    <ul class="town-cards">  {# a list of results #}
+      {% for town in towns %}
+        <li class="town-card">
+          <h2><a href="{{ url_for('town', place_id=town.id) }}">{{ town.name }}</a></h2>  {# the one real link; it covers the whole card #}
+          <p>{{ town.region or "Lebanon" }}{% if town.district %} · {{ town.district }}{% endif %}</p>  {# "Lebanon" if the API has no region #}
+          <div class="town-meta">
+            {% if town.elevation is not none %}<span>{{ town.elevation | round | int }} m</span>{% endif %}  {# elevation chip #}
+            <span>{{ town.lat | round(2) }}, {{ town.lon | round(2) }}</span>  {# coordinates chip #}
+          </div>
+          <svg class="town-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>  {# decorative arrow #}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}  {# 4. valid search, but no match ([]) #}
+    <section class="state-card">
+      <h2>No town found</h2>
+      <p role="status">No town in Lebanon matches "{{ query }}". Check the spelling, or try one of these:</p>
+      <ul class="quick-towns" aria-label="Popular towns">
+        <li><a href="{{ url_for('search', q='Jounieh') }}">Jounieh</a></li>
+        <li><a href="{{ url_for('search', q='Beirut') }}">Beirut</a></li>
+        <li><a href="{{ url_for('search', q='Zahle') }}">Zahle</a></li>
+        <li><a href="{{ url_for('search', q='Tripoli') }}">Tripoli</a></li>
+      </ul>
+    </section>
+  {% endif %}
+</div>
 {% endblock %}
