@@ -240,3 +240,42 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 .choice { align-items:center; }
 /* Notification bell (Elia): the unread count next to "Notifications" in the navbar */
 .nav .nav-badge { margin:0 0 0 .3rem; background:#f5a623; color:#1b2a41; font-weight:700; }
+
+
+/* ---------- Dashboard: town page (Charbel) ---------- */
+:root { --sun:#f59e0b; --sun-soft:#fef3c7; --ink:#0f2440; --muted:#5b6b80; }  /* sun orange + text colours */
+
+.dash { display:flex; flex-direction:column; gap:1.5rem; }  /* the page: blocks stacked with even spacing */
+
+.dash-hero { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:stretch; }  /* name on the left, tomorrow card on the right */
+.dash-hero-text { flex:999 1 26rem; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:.5rem; }  /* grows; wraps under on phones */
+.dash-eyebrow { margin:0; font-size:.85rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }  /* small line above the name */
+.dash-hero h1 { margin:0; font-size:clamp(2.4rem, 6vw, 4rem); line-height:1.05; color:var(--ink); }  /* big town name, smaller on phones */
+.dash-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }  /* the buttons row */
+
+.dash-card { flex:1 1 18rem; background:var(--ink); color:#fff; border-radius:1.25rem; padding:1.5rem; display:flex; flex-direction:column; gap:.6rem; }  /* dark "Tomorrow" card */
+.dash-card .big { margin:0; font-size:2.8rem; font-weight:700; line-height:1; }  /* the kWh number */
+.dash-card .big small { font-size:1.1rem; font-weight:500; }
+.dash-card p { margin:0; color:#c7d2e3; }  /* light text on dark: 9:1 contrast */
+
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap:1rem; margin:0; }  /* 4 tiles in a row, fewer on small screens */
+.tile { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1rem 1.2rem; }
+.tile dt { font-size:.85rem; font-weight:600; color:var(--muted); }  /* tile label */
+.tile dd { margin:.3rem 0 0; font-size:1.6rem; font-weight:700; color:var(--ink); }  /* tile value */
+.tile dd small { display:block; font-size:.9rem; font-weight:400; color:#3d4b5e; }  /* detail under the value */
+
+.advice { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; background:var(--sun-soft); border:1px solid #f4d48a; border-radius:1.25rem; padding:1.25rem 1.5rem; }  /* the recommendation banner */
+.advice h2 { margin:0 0 .25rem; font-size:1.3rem; color:#5c3a06; }  /* dark brown on pale yellow: 9:1 contrast */
+.advice p { margin:0; color:#5c3a06; }
+
+.panels { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap:1.25rem; }  /* two panels side by side, stacked on phones */
+.panel { background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.25rem 1.4rem; min-width:0; overflow-x:auto; }  /* a white card; wide tables scroll inside */
+.panel h2 { margin:0 0 .25rem; font-size:1.3rem; color:var(--ink); }
+.panel table { width:100%; border-collapse:collapse; margin-top:.75rem; }
+.panel th, .panel td { text-align:left; padding:.6rem .5rem; border-bottom:1px solid #eef2f6; }
+.panel caption { text-align:left; color:var(--muted); font-size:.9rem; padding-bottom:.4rem; }
+
+.pill { display:inline-block; font-size:.85rem; font-weight:600; padding:.2rem .7rem; border-radius:999px; }  /* small rounded label */
+.pill-sunny { background:var(--sun-soft); color:#78350f; }  /* brown on pale yellow */
+.pill-cloudy { background:#dbe4f0; color:#1e3a5f; }  /* dark blue on pale blue */
+.pill-normal { background:#e2e8f0; color:#334155; }  /* dark grey on light grey */
