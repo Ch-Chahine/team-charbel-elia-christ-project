@@ -326,3 +326,88 @@ input[aria-invalid="true"] { border-color:var(--err); border-width:2px; }
 .state-card h2 { margin:0; font-size:1.3rem; color:var(--ink); }
 .state-card p { margin:0; }
 .search-card input, .search-card button { font-family:inherit; }  /* form fields use the site's font, not the browser default */
+
+/* ---------- Dashboard: site-wide polish (Charbel) ---------- */
+body { background:#f4f6fa; color:#1b2533; }  /* light grey page: white cards stand out (text 15:1) */
+h1, h2, h3 { color:var(--ink); line-height:1.2; }  /* one heading colour everywhere */
+h1 { letter-spacing:-0.01em; }
+
+/* cards and forms used by appliances, systems, planner, log, notifications, profile */
+.card, .form-card, .empty-state, .notification, .totals, .summary div, fieldset { border-color:var(--line); border-radius:1.25rem; }
+.card, .form-card, .empty-state { padding:1.3rem 1.4rem; }
+.card-grid { gap:1.25rem; }
+.empty-state { text-align:center; }  /* "nothing here yet" messages centred */
+
+/* buttons: a bit rounder and bolder, same colours (contrast unchanged) */
+.button, .btn, button[type=submit] { border-radius:.8rem; font-weight:600; min-height:2.75rem; }
+
+/* form fields everywhere: rounder, same font as the page, clear focus */
+.form-card input, .form-card select, .form-card textarea, .auth input, select {
+  border-radius:.7rem; font:inherit; padding:.6rem .8rem; border:1px solid #66736d; background:#fff; }
+.form-card input:focus, .form-card select:focus, .auth input:focus { border-color:var(--blue); }
+
+/* log-in / sign-up / welcome: the form becomes a white card */
+.auth { background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.5rem; max-width:26rem; }
+.auth button { width:100%; }  /* full-width main button, easy to tap */
+
+/* tables (production log, planner): light header row, rounded box */
+.data-table { background:#fff; border-radius:1rem; overflow:hidden; }
+.data-table thead th { background:#f8fafc; color:var(--muted); font-size:.9rem; }
+.table-wrapper { border-radius:1rem; }
+
+/* page titles with an action button next to them (My systems, My appliances) */
+.page-heading { margin-bottom:.5rem; }
+.page-heading h1 { margin:0; }
+
+/* footer: quieter, separated from the page */
+.site-footer { border-top:1px solid var(--line); color:var(--muted); font-size:.95rem; margin-top:2rem; }
+.auth { margin-inline:auto; }  /* log-in / sign-up card centred on the page */
+main h1:has(+ .auth), main h1:has(+ form.auth) { text-align:center; }  /* centre the title right above the card */
+.auth ~ p { text-align:center; }  /* any line after the card ("Skip for now", "No account?") centred */
+.auth fieldset { border:0; padding:0; text-align:center; }  /* the question inside the card: no second box */
+
+/* ---------- Dashboard: all other pages (Charbel) ---------- */
+/* log-in / sign-up / welcome */
+.auth ~ p { text-align:center; }  /* "No account? Sign up" and "Skip for now" centred under the card */
+.auth fieldset { border:0; padding:0; text-align:center; }  /* welcome question: one card, not a box in a box */
+
+/* page titles (My systems, My appliances, Notifications, Profile, forms, errors) */
+.page { padding-block:2rem 3rem; }
+.page h1 { font-size:clamp(1.8rem, 4.5vw, 2.5rem); }
+
+/* system and appliance cards in the lists */
+.card-grid .card { display:flex; flex-direction:column; gap:.5rem; transition:border-color .15s, box-shadow .15s; }
+.card-grid .card:hover, .card-grid .card:focus-within { border-color:var(--sun); box-shadow:0 4px 14px rgba(15,36,64,.08); }  /* mouse and keyboard */
+.card h2 { margin:0; font-size:1.25rem; }
+.card p { margin:0; color:#3d4b5e; }
+.card-actions { margin-top:auto; padding-top:.6rem; border-top:1px solid #eef2f6; flex-wrap:wrap; }  /* Edit / Delete at the bottom of each card */
+.card-actions form { margin:0; }
+
+/* "nothing here yet" */
+.empty-state { padding:2rem 1.5rem; }
+.empty-state h2 { margin-top:0; }
+
+/* forms: add/edit system, add/edit appliance, production reading, profile */
+.form-card label { font-weight:600; color:var(--ink); }
+.form-card button[type=submit], .form-card .button { justify-self:start; padding-inline:1.6rem; }  /* the save button is not stretched */
+fieldset legend { color:var(--ink); }
+
+/* totals (appliances), summary tiles (profile), accuracy (production log) */
+.totals, .summary div { background:#fff; }
+.totals { padding:1rem 1.2rem; }
+.summary dd, .summary a { color:var(--ink); text-decoration:none; }
+.accuracy-summary { background:#fff; border:1px solid var(--line); border-radius:1.25rem; padding:1.2rem; }
+.data-table tbody tr:hover { background:#f8fafc; }  /* row highlight in the log table */
+
+/* notifications: unread = pale yellow card (no thick coloured left border) */
+.notification { padding:1rem 1.2rem; }
+.notification.unread { border:1px solid #f4d48a; background:#fffbeb; }
+.badge { background:var(--sun); color:#1b2533; font-weight:700; }  /* "New" badge: dark on orange, 8:1 */
+
+/* planner pages (planner.css loads after this file, so "main" makes these rules win) */
+main .planner-card { border-color:var(--line); border-radius:1.25rem; }
+main .result-grid div { background:#f8fafc; border:1px solid var(--line); border-radius:1rem; }
+main .result-grid dd { color:var(--ink); }
+main .disclaimer { border:1px solid #f4d48a; background:#fffbeb; border-radius:1rem; }  /* full border instead of a left stripe */
+main .error-box { border-radius:1rem; }
+main .town-suggestion { border-radius:.7rem; min-height:2.75rem; }  /* planner town choices: 44 px to tap */
